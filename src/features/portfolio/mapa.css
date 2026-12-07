@@ -25,9 +25,9 @@
   gap: 8px;
   padding: 10px 14px;
   border-radius: 12px;
-  background: rgba(18, 17, 16, 0.55);
+  background: rgba(18, 17, 16, 0.6);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.15);
   box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
   width: min(320px, 92vw);
 }
@@ -36,9 +36,15 @@
   margin: 0;
   font-family: 'Fraunces Variable', Georgia, serif;
   font-weight: 400;
-  font-size: clamp(18px, 4vw, 22px);
+  font-size: clamp(17px, 4vw, 20px);
   line-height: 1.1;
   color: #fff;
+}
+
+.sc-mapa-head-count {
+  margin-top: 4px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .sc-mapa-cats {

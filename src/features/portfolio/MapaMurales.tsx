@@ -18,16 +18,20 @@ function colorFor(index: number) {
 
 /** Icono de marcador circular con el color de la categoría. */
 function muralIcon(color: string) {
-  const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
-      <circle cx="12" cy="12" r="9" fill="${color}" stroke="#ffffff" stroke-width="2.5" />
-      <circle cx="12" cy="12" r="4" fill="#ffffff" />
-    </svg>
-  `
-  const encoded = encodeURIComponent(svg)
   return L.divIcon({
     className: 'sc-mural-icon',
-    html: `<div style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));"><img src="data:image/svg+xml;utf8,${encoded}" width="24" height="24" /></div>`,
+    html: `
+      <div style="
+        width: 24px; height: 24px;
+        border-radius: 50%;
+        background: ${color};
+        border: 3px solid #ffffff;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.35);
+        display: flex; align-items: center; justify-content: center;
+      ">
+        <div style="width: 10px; height: 10px; border-radius: 50%; background: #ffffff;"></div>
+      </div>
+    `,
     iconSize: [24, 24],
     iconAnchor: [12, 24],
     popupAnchor: [0, -22],
@@ -101,6 +105,7 @@ export function MapaMurales({
             <span aria-hidden="true">📍</span> Ver todos
           </button>
         )}
+        <p className="sc-mapa-head-count">{filtered.length} mural{(filtered.length !== 1 ? 'es' : '')}</p>
       </header>
 
       <div className="sc-mapa">
