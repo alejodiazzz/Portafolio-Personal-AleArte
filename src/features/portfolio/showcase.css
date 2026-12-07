@@ -373,6 +373,37 @@ button.sc-cta:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
   .sc-title { font-size: clamp(28px, 3.6vw, 44px); }
 }
 
+/* ── Página de mapa de murales ── */
+.sc-map-page {
+  position: relative;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.9s var(--ease), color 0.6s;
+}
+.sc-map-page.is-light {
+  --ink: #1d1a17;
+  --ink-soft: rgba(29, 26, 23, 0.82);
+}
+.sc-map-page *, .sc-map-page *::before, .sc-map-page *::after { box-sizing: border-box; }
+body:has(> #root > .sc-map-page) { margin: 0; }
+.sc-map-page :where(h1, h2, p) { margin: 0; padding: 0; }
+
+.sc-map-message {
+  min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 20px;
+  padding: 24px; text-align: center; font-family: var(--display); font-size: clamp(22px, 3vw, 32px);
+  color: var(--ink);
+}
+.sc-map-error { color: #b3261e; }
+.sc-map-empty {
+  height: 100dvh; display: grid; place-content: center; text-align: center; padding: 24px;
+  color: var(--ink-soft);
+}
+.sc-map-empty h2 { font-family: var(--display); font-size: clamp(26px, 5vw, 36px); margin-bottom: 8px; color: var(--ink); }
+
 @media (prefers-reduced-motion: reduce) {
   .sc { transition: none; }
   .sc-piece.is-in, .sc-piece.is-in .sc-floor { animation: sc-fade 0.3s both; }

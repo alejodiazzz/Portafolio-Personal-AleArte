@@ -178,6 +178,9 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
           <button type="button" className="sc-ghost" aria-haspopup="dialog" onClick={() => setIndexOpen(true)}>
             <span aria-hidden="true">☰</span> Índice
           </button>
+          <button type="button" className="sc-ghost" aria-label="Ver mapa de murales" onClick={() => navigate('/mapa')}>
+            <span aria-hidden="true">🗺️</span> Mapa
+          </button>
         </header>
 
         <section className="sc-info" aria-live="polite">

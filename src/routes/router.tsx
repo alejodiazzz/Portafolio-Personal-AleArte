@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Link } from 'react-router-dom'
 import { ShowcasePage } from '../features/portfolio/ShowcasePage'
+import { MapaPage } from '../features/portfolio/MapaPage'
 
 // El panel se carga aparte: los visitantes no descargan su código.
 const AdminApp = lazy(() => import('../features/admin/AdminApp'))
@@ -17,6 +18,7 @@ function NotFound() {
 export const router = createBrowserRouter([
   { path: '/', element: <ShowcasePage /> },
   { path: '/obra/:slug', element: <ShowcasePage /> },
+  { path: '/mapa', element: <MapaPage /> },
   {
     path: '/admin/*',
     element: (
