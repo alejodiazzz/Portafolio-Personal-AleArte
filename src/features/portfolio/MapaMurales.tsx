@@ -7,31 +7,31 @@ import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
 import { imageUrl } from '../../lib/cloudinary'
 import type { MuralMarker } from './mapa'
 
-const ACCENT = '#183961'
+const COLORS = [
+  '#183961', '#f0e8d8', '#7a1f2b', '#2d5a27', '#8a4b23', '#5b3a2e',
+  '#b5838d', '#4a6fa5', '#c9a227', '#6b645c',
+]
 
+/** Detalle a 120%: marcador circular con borde doble y punto central, sin emojis ni gradientes. */
 function muralIcon(index: number) {
-  const colors = [
-    '#183961', '#f0e8d8', '#7a1f2b', '#2d5a27', '#8a4b23', '#5b3a2e',
-    '#b5838d', '#4a6fa5', '#c9a227', '#6b645c',
-  ]
-  const color = colors[index % colors.length]
+  const color = COLORS[index % COLORS.length]
   return L.divIcon({
     className: 'sc-mural-icon',
     html: `
       <div style="
-        width: 30px; height: 30px;
+        width: 34px; height: 34px;
         border-radius: 50%;
         background: ${color};
-        border: 3px solid #ffffff;
-        box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+        border: 3.5px solid #ffffff;
+        box-shadow: 0 4px 10px -2px rgba(0,0,0,0.5);
         display: flex; align-items: center; justify-content: center;
       ">
-        <div style="width: 11px; height: 11px; border-radius: 50%; background: #ffffff;"></div>
+        <div style="width: 13px; height: 13px; border-radius: 50%; background: #ffffff; box-shadow: 0 0 0 1px rgba(0,0,0,0.08);"></div>
       </div>
     `,
-    iconSize: [30, 30],
-    iconAnchor: [15, 30],
-    popupAnchor: [0, -26],
+    iconSize: [34, 34],
+    iconAnchor: [17, 34],
+    popupAnchor: [0, -28],
   })
 }
 
@@ -113,7 +113,7 @@ export function MapaMurales({
               ))}
             </MarkerClusterGroup>
             {userLat != null && userLon != null && (
-              <CircleMarker center={[userLat, userLon]} radius={9} color={ACCENT} fillColor="#ffffff" fillOpacity={0.95} weight={2}>
+              <CircleMarker center={[userLat, userLon]} radius={9} color="#183961" fillColor="#ffffff" fillOpacity={0.95} weight={2}>
                 <Popup>Tu ubicación</Popup>
               </CircleMarker>
             )}

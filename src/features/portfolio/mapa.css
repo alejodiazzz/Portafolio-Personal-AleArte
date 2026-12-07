@@ -3,17 +3,31 @@
 
 /* Mapa interactivo de murales · mobile-first · estética coherente con el portafolio. */
 
+:root {
+  --sc-mapa-accent: #183961;
+  --sc-mapa-ink: #fff;
+  --sc-mapa-ink-soft: rgba(255, 255, 255, 0.75);
+  --sc-mapa-surface: rgba(18, 17, 16, 0.6);
+  --sc-mapa-line: rgba(255, 255, 255, 0.15);
+  --sc-mapa-popup-bg: #fff;
+  --sc-mapa-font-display: 'Fraunces Variable', Georgia, serif;
+  --sc-mapa-font-body: 'Manrope Variable', system-ui, sans-serif;
+  --sc-mapa-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ── Contenedor ── */
 .sc-mapa-wrap {
   display: flex;
   flex-direction: column;
   height: 100dvh;
   position: relative;
   background: #121110;
-  color: #fff;
-  font-family: 'Manrope Variable', system-ui, sans-serif;
+  color: var(--sc-mapa-ink);
+  font-family: var(--sc-mapa-font-body);
   overflow: hidden;
 }
 
+/* ── Header móvil: compacto, centrado, sin categorías ── */
 .sc-mapa-head {
   position: absolute;
   top: max(10px, env(safe-area-inset-top));
@@ -26,31 +40,32 @@
   gap: 2px;
   padding: 10px 16px;
   border-radius: 12px;
-  background: rgba(18, 17, 16, 0.6);
+  background: var(--sc-mapa-surface);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid var(--sc-mapa-line);
   box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
   width: min(300px, 92vw);
 }
 
 .sc-mapa-head h2 {
   margin: 0;
-  font-family: 'Fraunces Variable', Georgia, serif;
+  font-family: var(--sc-mapa-font-display);
   font-weight: 400;
   font-size: clamp(17px, 4vw, 20px);
   line-height: 1.1;
-  color: #fff;
+  color: var(--sc-mapa-ink);
   letter-spacing: -0.01em;
 }
 
 .sc-mapa-head-count {
   margin: 0;
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.7);
-  letter-spacing: 0.05em;
+  color: var(--sc-mapa-ink-soft);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
+/* ── Mapa ── */
 .sc-mapa {
   flex: 1;
   width: 100%;
@@ -67,33 +82,36 @@
 .leaflet-popup-content-wrapper {
   border-radius: 12px;
   padding: 6px;
-  font-family: 'Manrope Variable', system-ui, sans-serif;
+  font-family: var(--sc-mapa-font-body);
   color: #121110;
   font-size: 13px;
-  box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.5);
 }
 
 .leaflet-popup-tip {
-  background: #fff;
+  background: var(--sc-mapa-popup-bg);
 }
 
+/* ── Popup (detalle a 120%): imagen con borde sutil, jerarquía clara, sin adornos innecesarios ── */
 .sc-mapa-popup {
   display: flex;
   gap: 10px;
   align-items: flex-start;
   width: min(270px, 92vw);
-  padding: 4px;
-  border-radius: 8px;
-  background: #fff;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--sc-mapa-popup-bg);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 .sc-mapa-popup-img {
   width: 72px;
   height: 72px;
   object-fit: cover;
-  border-radius: 6px;
+  border-radius: 7px;
   flex: none;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.25);
 }
 
 .sc-mapa-popup-body {
@@ -103,7 +121,7 @@
 
 .sc-mapa-popup-title {
   margin: 0 0 3px 0;
-  font-family: 'Fraunces Variable', Georgia, serif;
+  font-family: var(--sc-mapa-font-display);
   font-weight: 400;
   font-size: 15px;
   color: #121110;
@@ -120,16 +138,16 @@
 .sc-mapa-popup-btn {
   all: unset;
   cursor: pointer;
-  margin-top: 6px;
-  padding: 6px 14px;
+  margin-top: 8px;
+  padding: 7px 16px;
   border-radius: 999px;
-  background: #183961;
+  background: var(--sc-mapa-accent);
   color: #fff;
   font-size: 12px;
   font-weight: 600;
   width: fit-content;
   text-align: center;
-  transition: transform 0.2s, background 0.2s;
+  transition: transform 0.2s var(--sc-mapa-ease), background 0.2s var(--sc-mapa-ease);
 }
 
 .sc-mapa-popup-btn:active {
@@ -137,6 +155,7 @@
   background: #122d4d;
 }
 
+/* ── Estado vacío ── */
 .sc-mapa-empty {
   height: 100dvh;
   display: grid;
@@ -148,21 +167,14 @@
 }
 
 .sc-mapa-empty h2 {
-  font-family: 'Fraunces Variable', Georgia, serif;
+  font-family: var(--sc-mapa-font-display);
   font-weight: 400;
   font-size: clamp(22px, 5vw, 28px);
   margin-bottom: 8px;
   color: #fff;
 }
 
-.sc-mapa-icon img {
-  display: block;
-}
-
-.leaflet-marker-icon {
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
-}
-
+/* ── Escritorio: header a la derecha, mapa ocupa toda la pantalla ── */
 @media (min-width: 821px) {
   .sc-mapa-wrap {
     flex-direction: row;
