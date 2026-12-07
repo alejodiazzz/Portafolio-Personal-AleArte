@@ -26,8 +26,8 @@ export function MapaPage() {
   const state = useAsync(() => Promise.all([portfolioApi.listShowcase(), portfolioApi.listCategories()]), [])
   if (state.status === 'loading') return <Frame color={null}><p className="sc-map-message">Cargando murales…</p></Frame>
   if (state.status === 'error') return <Frame color={null}><p className="sc-map-message sc-map-error" role="alert">{state.message}</p></Frame>
-  const [works, categories] = state.data
-  const murales = muralesConUbicacion(works, categories)
+  const [works] = state.data
+  const murales = muralesConUbicacion(works, [])
   if (!murales.length) return (
     <Frame color={null}>
       <div className="sc-map-empty">
@@ -38,7 +38,7 @@ export function MapaPage() {
   )
   return (
     <Frame color={null}>
-      <MapaMurales works={murales} categories={categories} onObraClick={(slug) => navigate(`/obra/${slug}`)} />
+      <MapaMurales works={murales} onObraClick={(slug) => navigate(`/obra/${slug}`)} />
     </Frame>
   )
 }

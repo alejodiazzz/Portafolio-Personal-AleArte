@@ -28,10 +28,8 @@ const m = (over: Partial<MuralMarker> = {}): MuralMarker => ({
   locationName: 'Centro', cover: null, categoryName: 'Murales', ...over,
 })
 
-function renderMapa(works: MuralMarker[], categories = [{ id: 'c2', name: 'Murales' }], onObraClick = vi.fn()) {
-  return render(
-    <MapaMurales works={works} categories={categories} onObraClick={onObraClick} />,
-  )
+function renderMapa(works: MuralMarker[], onObraClick = vi.fn()) {
+  return render(<MapaMurales works={works} onObraClick={onObraClick} />)
 }
 
 test('renderiza un marcador por mural con ubicación', () => {
@@ -41,33 +39,23 @@ test('renderiza un marcador por mural con ubicación', () => {
   expect(markers[0]).toHaveAttribute('data-pos', '4.65,-74.05')
 })
 
-test('popup muestra título, ubicación, categoría y botón Ver obra', () => {
+test('popup muestra título, ubicación y botón Ver obra que navega', () => {
   const onObraClick = vi.fn()
-  renderMapa([m()], [{ id: 'c2', name: 'Murales' }], onObraClick)
+  renderMapa([m()], onObraClick)
   const marker = screen.getByTestId('leaflet-marker')
   const popup = within(marker).getByTestId('leaflet-popup')
   expect(popup).toHaveTextContent('Mural Uno')
   expect(popup).toHaveTextContent('Centro')
-  expect(popup).toHaveTextContent('Murales')
   fireEvent.click(within(popup).getByRole('button', { name: /Ver obra/ }))
   expect(onObraClick).toHaveBeenCalledWith('mural-1')
 })
 
-test('filtra por categoría al pulsar el botón', () => {
-  renderMapa([m({ categoryName: 'Murales' }), m({ categoryName: 'Pinturas' })],
-    [{ id: 'c1', name: 'Pinturas' }, { id: 'c2', name: 'Murales' }])
-  fireEvent.click(screen.getByRole('button', { name: 'Pinturas' }))
-  const cluster = screen.getByTestId('marker-cluster')
-  const markers = cluster.querySelectorAll('[data-testid="leaflet-marker"]')
-  expect(markers).toHaveLength(1)
-  expect(screen.getByRole('button', { name: 'Pinturas' })).toHaveAttribute('aria-pressed', 'true')
+test('muestra el contador de murales', () => {
+  renderMapa([m(), m({ id: 'm2' })])
+  expect(screen.getByText('2 murales')).toBeInTheDocument()
 })
 
-test('botón Todas vuelve a mostrar todos los murales', () => {
-  renderMapa([m({ categoryName: 'Murales' }), m({ categoryName: 'Pinturas' })],
-    [{ id: 'c1', name: 'Pinturas' }, { id: 'c2', name: 'Murales' }])
-  fireEvent.click(screen.getByRole('button', { name: 'Pinturas' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Todas' }))
-  const markers = screen.getAllByTestId('leaflet-marker')
-  expect(markers).toHaveLength(2)
+test('muestra contador singular cuando hay un mural', () => {
+  renderMapa([m()])
+  expect(screen.getByText('1 mural')).toBeInTheDocument()
 })
