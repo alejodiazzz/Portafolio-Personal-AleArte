@@ -12,7 +12,7 @@ vi.mock('react-leaflet', () => ({
   useMap: () => ({ flyTo: vi.fn() }),
 }))
 vi.mock('react-leaflet-markercluster', () => ({
-  MarkerClusterGroup: ({ children }: { children: React.ReactNode }) => (
+  default: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="marker-cluster">{children}</div>
   ),
 }))

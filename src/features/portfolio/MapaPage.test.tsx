@@ -8,8 +8,8 @@ const work = (id: string, over: Record<string, unknown> = {}) => ({
   availability_status: 'available', display_order: 0, created_at: '', instagram_url: null,
   location_name: null, latitude: null, longitude: null, auction: null,
   cover: { id: `i${id}`, artwork_id: id, storage_path: `ale-arte/artworks/${id}/x`, image_alt: null,
-    width: 800, height: 1000, is_cover: true, display_order: 0, dominant_color: '#183961',
-    custom_color: null, is_cutout: false },
+    width: 800, height: 1000, format: 'webp', bytes: 120000, is_cover: true, display_order: 0,
+    dominant_color: '#183961', custom_color: null, is_cutout: false, created_at: '' },
   ...over,
 })
 const CATS = [{ id: 'c1', name: 'Pinturas' }, { id: 'c2', name: 'Murales' }]

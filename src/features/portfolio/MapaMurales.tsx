@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import * as L from 'leaflet'
 import { MapContainer, TileLayer, Marker, Popup, useMap, CircleMarker } from 'react-leaflet'
-import { MarkerClusterGroup } from 'react-leaflet-markercluster'
+import MarkerClusterGroup from 'react-leaflet-markercluster'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
 import { imageUrl } from '../../lib/cloudinary'
@@ -120,7 +120,7 @@ export function MapaMurales({
                   <Popup>
                     <div className="sc-mapa-popup">
                       {m.cover && (
-                        <img src={imageUrl(m.cover.storage_path, 320)} alt="" className="sc-mapa-popup-img" loading="lazy" />
+                        <img src={imageUrl(m.cover.storage_path, 400)} alt="" className="sc-mapa-popup-img" loading="lazy" />
                       )}
                       <div className="sc-mapa-popup-body">
                         <h3 className="sc-mapa-popup-title">{m.title}</h3>
