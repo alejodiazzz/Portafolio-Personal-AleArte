@@ -5,8 +5,11 @@ import { securityHeaders } from '../../vite.config'
 const h = securityHeaders('https://abcd.supabase.co/')
 const csp = h.match(/Content-Security-Policy: (.*)/)![1]
 
-test('connect-src permite solo el proyecto de Supabase (HTTP y Realtime) y Cloudinary', () => {
-  expect(csp).toContain("connect-src 'self' https://abcd.supabase.co wss://abcd.supabase.co https://api.cloudinary.com")
+test('connect-src permite solo el proyecto de Supabase (HTTP y Realtime), Cloudinary y los tiles de OpenStreetMap', () => {
+  expect(csp).toContain("connect-src 'self' https://abcd.supabase.co wss://abcd.supabase.co https://api.cloudinary.com https://a.tile.openstreetmap.org https://b.tile.openstreetmap.org https://c.tile.openstreetmap.org")
+})
+test('img-src permite Cloudinary y los tiles de OpenStreetMap', () => {
+  expect(csp).toContain("img-src 'self' data: https://res.cloudinary.com https://a.tile.openstreetmap.org https://b.tile.openstreetmap.org https://c.tile.openstreetmap.org")
 })
 test('no permite scripts inline ni eval', () => {
   const script = csp.split('; ').find((d) => d.startsWith('script-src'))!

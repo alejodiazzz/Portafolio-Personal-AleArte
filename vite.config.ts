@@ -6,12 +6,13 @@ import { defineConfig, loadEnv, type Plugin } from 'vite'
 export function securityHeaders(supabaseUrl: string): string {
   const supabase = new URL(supabaseUrl).origin
   const realtime = supabase.replace(/^http/, 'ws') // wss:// en producción (Realtime de subastas)
+  const osmTiles = 'https://a.tile.openstreetmap.org https://b.tile.openstreetmap.org https://c.tile.openstreetmap.org'
   const csp = [
     "default-src 'self'",
     "script-src 'self' https://challenges.cloudflare.com",
     "frame-src https://challenges.cloudflare.com https://www.openstreetmap.org",
-    "img-src 'self' data: https://res.cloudinary.com",
-    `connect-src 'self' ${supabase} ${realtime} https://api.cloudinary.com`,
+    `img-src 'self' data: https://res.cloudinary.com ${osmTiles}`,
+    `connect-src 'self' ${supabase} ${realtime} https://api.cloudinary.com ${osmTiles}`,
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
     "object-src 'none'",
