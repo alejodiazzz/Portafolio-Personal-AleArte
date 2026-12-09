@@ -183,3 +183,8 @@
 .ad-pos { display: inline-block; min-width: 2ch; margin-left: 6px; color: var(--ink-soft); font-size: 13px; font-variant-numeric: tabular-nums; vertical-align: middle; }
 .ad-works tr.is-dragging td { background: var(--accent-soft); }
 .ad-works tr.is-dragging { box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.35); position: relative; z-index: 1; }
+
+/* Teléfono: los botones pequeños de las tablas y editores llegan a 44 px táctiles. */
+@media (max-width: 720px) and (pointer: coarse) {
+  .ad .is-small { min-height: 44px; padding: 8px 14px; }
+}

@@ -43,6 +43,15 @@ export function ArtworkFormPage() {
   const [message, setMessage] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [slugTouched, setSlugTouched] = useState(false)
+  const [dirty, setDirty] = useState(false) // el usuario editó algo que aún no guardó
+
+  // Avisa antes de cerrar o recargar la pestaña con cambios sin guardar.
+  useEffect(() => {
+    if (!dirty) return
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault() }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
 
   useEffect(() => {
     adminApi.listCategories().then((cs) => {
@@ -61,7 +70,7 @@ export function ArtworkFormPage() {
 
   const field = (k: keyof Form) => ({
     value: form[k],
-    onChange: (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value })),
+    onChange: (e: { target: { value: string } }) => { setDirty(true); setForm((f) => ({ ...f, [k]: e.target.value })) },
   })
 
   async function submit(e: FormEvent) {
@@ -102,6 +111,7 @@ export function ArtworkFormPage() {
     setBusy(true)
     try {
       const saved = id ? await adminApi.updateArtwork(id, parsed.data) : await adminApi.createArtwork(parsed.data)
+      setDirty(false)
       if (id) setMessage('Cambios guardados')
       else navigate(`/admin/obras/${saved.id}`)
     } catch (err) {
