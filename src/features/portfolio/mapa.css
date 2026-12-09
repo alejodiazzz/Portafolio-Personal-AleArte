@@ -67,11 +67,13 @@
 
 .sc-mapa-back {
   align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
   color: var(--sc-mapa-ink-soft);
-  font-size: 12px;
+  font-size: 13px;
   text-decoration: none;
-  padding: 4px 0;
-  min-height: 24px;
+  padding: 0 4px 0 0;
+  min-height: 44px;
   transition: color 0.2s var(--sc-mapa-ease);
 }
 .sc-mapa-back:hover { color: var(--sc-mapa-ink); }
@@ -270,7 +272,16 @@
   display: grid;
   gap: 6px;
 }
-.sc-mapa-popup-list .sc-mapa-popup { box-shadow: none; border-bottom: 1px solid rgba(0, 0, 0, 0.07); border-radius: 0; }
+.sc-mapa-popup-list .sc-mapa-popup { box-shadow: none; border-bottom: 1px solid rgba(0, 0, 0, 0.07); border-radius: 0; background: transparent; }
+/* Sombras de desplazamiento: se ve que hay más murales arriba/abajo cuando la lista hace scroll. */
+.sc-mapa-popup-list {
+  background:
+    linear-gradient(#fff 30%, rgba(255, 255, 255, 0)) top / 100% 36px no-repeat local,
+    linear-gradient(rgba(255, 255, 255, 0), #fff 70%) bottom / 100% 36px no-repeat local,
+    radial-gradient(farthest-side at 50% 0, rgba(0, 0, 0, 0.22), transparent) top / 100% 10px no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, rgba(0, 0, 0, 0.22), transparent) bottom / 100% 10px no-repeat scroll;
+  background-color: #fff;
+}
 .sc-mapa-popup-list li:last-child { border-bottom: 0; }
 
 /* ── Estado vacío ── */
@@ -290,6 +301,12 @@
   font-size: clamp(22px, 5vw, 28px);
   margin-bottom: 8px;
   color: #fff;
+}
+
+/* ── Móvil: zoom de 44 px abajo a la derecha, lejos del título ── */
+@media (max-width: 820px) {
+  .leaflet-touch .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; font-size: 22px; }
+  .leaflet-top.leaflet-left { top: auto; bottom: 84px; left: auto; right: 0; }
 }
 
 /* ── Escritorio: cabecera flotante arriba a la derecha; el mapa ocupa toda la pantalla ── */
