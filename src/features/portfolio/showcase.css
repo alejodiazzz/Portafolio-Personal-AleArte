@@ -168,7 +168,7 @@ button.sc-cta:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 .sc-piece figure { display: flex; justify-content: center; }
 /* La obra cabe en el área (unidades de contenedor) y la sombra queda pegada debajo. */
 .sc-piece img, .sc-noimg {
-  /* --reserve: sombra de piso + botón "Ver detalle", que así queda debajo del marco y no encima. */
+  /* --reserve: sombra de piso + botón "Ampliar", que así queda debajo del marco y no encima. */
   display: block; max-width: 100cqw; max-height: calc(100cqh - var(--reserve, 80px)); width: auto; height: auto; object-fit: contain;
   padding: clamp(10px, 1.6vw, 22px); background: var(--mat);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 30px 50px -28px rgba(0, 0, 0, 0.55), 0 8px 16px -10px rgba(0, 0, 0, 0.3);
@@ -228,6 +228,8 @@ button.sc-cta:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 .sc-next:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .sc-next img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.5); transition: transform 0.4s var(--ease); }
 .sc-next:hover img { transform: translateY(-3px) rotate(-3deg); }
+
+@keyframes sc-hint-in { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
 /* ── Índice ── */
 .sc-index {
@@ -309,7 +311,7 @@ button.sc-cta:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 .sc-bid-done p { margin-top: 10px; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
 
 /* ── Ficha en hoja inferior (móvil) ── */
-.sc-sub, .sc-more { display: none; }
+.sc-sub, .sc-more, .sc-pager, .sc-hint { display: none; }
 .sc-actions { display: flex; align-items: center; gap: 10px; margin-top: 28px; }
 .sc-actions .sc-cta { margin-top: 0; }
 .sc-sheet-backdrop {
@@ -357,14 +359,29 @@ button.sc-cta:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
   .sc-title { grid-area: title; margin-top: 18px; text-align: center; font-size: clamp(28px, 8.4vw, 40px); line-height: 1.06; text-wrap: balance; }
   .sc-sub { display: block; grid-area: sub; margin-top: 8px; text-align: center; font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
   .sc-art { grid-area: art; height: auto; margin: 8px -6px 0; --reserve: 100px; }
-  /* La obra deja libre la franja inferior de "Ver detalle" y la miniatura siguiente. */
+  /* La obra deja libre la franja inferior de "Ampliar" y la miniatura siguiente. */
   .sc-piece { bottom: 54px; }
 
   .sc-actions { grid-area: actions; justify-self: center; margin: 8px 0 0; }
   .sc-actions .sc-cta { padding: 12px 24px; box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.6); }
   .sc-more {
-    display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%;
-    background: var(--glass); backdrop-filter: blur(10px); color: var(--ink); cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border: 1px solid var(--line);
+    border-radius: 999px; background: var(--glass); backdrop-filter: blur(10px); color: var(--ink); cursor: pointer;
+    font-size: 14px; font-weight: 600; white-space: nowrap;
+  }
+  .sc-actions { gap: 8px; }
+  .sc-actions .sc-cta { min-height: 44px; }
+  .sc-pager { display: flex; align-items: center; gap: 2px; position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 3; }
+  .sc-chev {
+    cursor: pointer; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--glass); backdrop-filter: blur(10px); color: var(--ink); touch-action: manipulation;
+  }
+  .sc-chev:active { transform: scale(0.94); }
+  .sc-mcount { min-width: 62px; text-align: center; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .sc-hint {
+    display: block; position: absolute; left: 50%; top: 2px; transform: translateX(-50%); z-index: 3; margin: 0; padding: 8px 14px;
+    border-radius: 999px; background: var(--track); backdrop-filter: blur(10px); color: var(--ink); font-size: 13px; font-weight: 600; white-space: nowrap;
+    animation: sc-hint-in 0.5s var(--ease) both;
   }
   .sc-social { grid-area: social; justify-self: center; margin: 8px 0 0; }
 
@@ -372,7 +389,7 @@ button.sc-cta:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
   .sc-next { grid-area: art; justify-self: end; align-self: end; z-index: 3; margin: 0 2px 6px 0; }
   .sc-next span { display: none; }
   .sc-next img { width: 52px; height: 52px; }
-  .sc-zoom-btn { left: 2px; bottom: 8px; transform: none; padding: 8px 12px; }
+  .sc-zoom-btn { left: 2px; bottom: 8px; transform: none; padding: 0 14px; min-height: 44px; }
   .sc-zoom-btn:hover { transform: translateY(-2px); }
 }
 
@@ -418,6 +435,7 @@ body:has(> #root > .sc-map-page) { margin: 0; }
 .sc-map-empty h2 { font-family: var(--display); font-size: clamp(26px, 5vw, 36px); margin-bottom: 8px; color: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) {
+  .sc-hint { animation: none; }
   .sc { transition: none; }
   .sc-piece.is-in, .sc-piece.is-in .sc-floor { animation: sc-fade 0.3s both; }
   .sc-piece.is-out { animation: none; opacity: 0; }

@@ -33,7 +33,7 @@ const CTA: Record<ShowcaseArtwork['availability_status'], string> = {
 const isLongText = (t: string) => t.length > 150 || t.split('\n').length > 3
 
 const svgProps = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: false } as const
-const IconMenu = () => <svg {...svgProps}><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+const IconGrid = () => <svg {...svgProps}><rect x="4" y="4" width="6.5" height="6.5" rx="1.2" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2" /></svg>
 const IconMap = () => <svg {...svgProps}><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4zM9 4v13M15 6.5v13" /></svg>
 const IconPin = () => <svg {...svgProps}><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
 
@@ -184,7 +184,7 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
             ))}
           </nav>
           <button type="button" className="sc-ghost" aria-haspopup="dialog" onClick={() => setIndexOpen(true)}>
-            <IconMenu /> Índice
+            <IconGrid /> Obras
           </button>
           <button type="button" className="sc-ghost" aria-label="Ver mapa de murales" onClick={() => navigate('/mapa')}>
             <IconMap /> Mapa
@@ -216,11 +216,12 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
               </a>
             )}
             {/* Solo visible en móvil: abre la ficha completa. */}
-            <button type="button" className="sc-more" aria-label="Detalles de la obra" aria-haspopup="dialog" onClick={() => setInfoOpen(true)}>
+            <button type="button" className="sc-more" aria-haspopup="dialog" onClick={() => setInfoOpen(true)}>
               <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
                 <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
                 <path d="M12 11v6M12 7.2v.1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
               </svg>
+              Información
             </button>
           </div>
           {current.instagram_url && (
@@ -240,7 +241,7 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
           )}
         </section>
 
-        <Artwork current={current} dir={dir} onSwipe={step} onZoom={() => setZoomOpen(true)} />
+        <Artwork current={current} dir={dir} index={index} total={list.length} onSwipe={step} onZoom={() => setZoomOpen(true)} />
 
         <aside className="sc-side">
           {auction ? <AuctionSide auction={auction} /> : <>
@@ -278,7 +279,7 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
           {current.technique && <p className="sc-tech">{current.technique}</p>}
           <div className="sc-sheet-price">
             {auction ? <AuctionSide auction={auction} /> : <>
-              <p className="sc-price">{price}</p>
+              <p className="sc-price">{current.availability_status === 'commission' ? 'Precio a convenir' : price}</p>
               <p className={`sc-status is-${current.availability_status}`}><i aria-hidden="true" />{STATUS[current.availability_status]}</p>
             </>}
           </div>
@@ -397,7 +398,7 @@ function AuctionCta({ auction, onBid, whatsapp }: { auction: Auction; onBid: () 
 }
 
 /** La obra "colgada": entra en arco y la anterior sale; deslizar en móvil. */
-function Artwork({ current, dir, onSwipe, onZoom }: { current: ShowcaseArtwork; dir: 1 | -1; onSwipe: (d: 1 | -1) => void; onZoom: () => void }) {
+function Artwork({ current, dir, index, total, onSwipe, onZoom }: { current: ShowcaseArtwork; dir: 1 | -1; index: number; total: number; onSwipe: (d: 1 | -1) => void; onZoom: () => void }) {
   // La obra que sale se calcula durante el render (no en un efecto): así, en el mismo render en que entra
   // la nueva, la anterior sigue montada y React conserva su elemento en vez de desmontarlo y recrearlo.
   const [shown, setShown] = useState<{ id: string; work: ShowcaseArtwork; leaving: { work: ShowcaseArtwork; dir: 1 | -1 } | null }>(
@@ -411,6 +412,23 @@ function Artwork({ current, dir, onSwipe, onZoom }: { current: ShowcaseArtwork; 
     return () => clearTimeout(t)
   }, [shown.leaving])
 
+  // Pista de "desliza" (solo móvil): se oculta al primer cambio de obra o a los 7 s.
+  const [hint, setHint] = useState(() => {
+    try { return localStorage.getItem(HINT_KEY) !== '1' } catch { return true }
+  })
+  useEffect(() => {
+    if (!hint) return
+    const t = setTimeout(() => setHint(false), 7000)
+    return () => clearTimeout(t)
+  }, [hint])
+  const go = (d: 1 | -1) => {
+    if (hint) {
+      setHint(false)
+      try { localStorage.setItem(HINT_KEY, '1') } catch { /* sin almacenamiento: la pista reaparece */ }
+    }
+    onSwipe(d)
+  }
+
   const touchX = useRef<number | null>(null)
   return (
     <div
@@ -420,7 +438,7 @@ function Artwork({ current, dir, onSwipe, onZoom }: { current: ShowcaseArtwork; 
         if (touchX.current == null) return
         const d = e.changedTouches[0].clientX - touchX.current
         touchX.current = null
-        if (Math.abs(d) > 50) onSwipe(d < 0 ? 1 : -1)
+        if (Math.abs(d) > 50) go(d < 0 ? 1 : -1)
       }}
     >
       {/* Misma key que tenía al estar en pantalla: React reutiliza el elemento y su imagen ya decodificada.
@@ -436,13 +454,25 @@ function Artwork({ current, dir, onSwipe, onZoom }: { current: ShowcaseArtwork; 
             <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" />
             <path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
-          Ver detalle
+          Ampliar
         </button>
       )}
+      {/* Solo móvil: posición y botones explícitos, para que se entienda que hay más obras. */}
+      <div className="sc-pager">
+        <button type="button" className="sc-chev" aria-label="Ir a la obra anterior" onClick={() => go(-1)}>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
+        <span className="sc-mcount" aria-hidden="true">{pad(index + 1)} / {pad(total)}</span>
+        <button type="button" className="sc-chev" aria-label="Ir a la siguiente obra" onClick={() => go(1)}>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
+      </div>
+      {hint && <p className="sc-hint" aria-hidden="true">Desliza para ver más obras</p>}
     </div>
   )
 }
 
+const HINT_KEY = 'sc-swipe-hint'
 const FINE_POINTER = '(hover: hover) and (pointer: fine)'
 
 function Piece({ work, className, priority = false, onZoom }: { work: ShowcaseArtwork; className: string; priority?: boolean; onZoom?: () => void }) {

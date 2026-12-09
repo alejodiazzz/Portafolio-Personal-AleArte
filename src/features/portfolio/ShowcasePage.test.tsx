@@ -54,7 +54,7 @@ test('muestra la primera obra con sus datos, contador, color y WhatsApp', async 
   expect(document.querySelector('.sc-price')?.textContent).toBe('$ 100.000 COP')
   expect(screen.getByText('Disponible')).toBeInTheDocument()
   expect(screen.getByText('30 × 20 cm')).toBeInTheDocument()
-  expect(screen.getByText('01 / 03')).toBeInTheDocument()
+  expect(screen.getAllByText('01 / 03')[0]).toBeInTheDocument()
   expect(screen.getByTestId('showcase').style.getPropertyValue('--bg')).toBe('#183961')
   const cta = screen.getByRole('link', { name: /Lo quiero/ })
   expect(decodeURIComponent(cta.getAttribute('href')!)).toContain('"Obra 1": http://localhost:5173/obra/obra-1')
@@ -115,7 +115,7 @@ test('fondo claro → texto oscuro', async () => {
 test('abre directamente la obra del enlace', async () => {
   renderAt('/obra/obra-2')
   expect(await screen.findByRole('heading', { level: 1, name: 'Obra 2' })).toBeInTheDocument()
-  expect(screen.getByText('02 / 03')).toBeInTheDocument()
+  expect(screen.getAllByText('02 / 03')[0]).toBeInTheDocument()
 })
 
 test('enlace a una obra que no existe o no está publicada', async () => {
@@ -132,22 +132,22 @@ test('las categorías filtran el recorrido y solo aparecen las que tienen obras'
   expect(within(nav).queryByRole('button', { name: 'Vacía' })).toBeNull()
   fireEvent.click(within(nav).getByRole('button', { name: 'Murales' }))
   expect(screen.getByRole('heading', { level: 1, name: 'Mural 3' })).toBeInTheDocument()
-  expect(screen.getByText('01 / 01')).toBeInTheDocument()
+  expect(screen.getAllByText('01 / 01')[0]).toBeInTheDocument()
   expect(screen.getByTestId('where').textContent).toBe('/obra/obra-3?categoria=murales')
   expect(within(nav).getByRole('button', { name: 'Murales' }).getAttribute('aria-pressed')).toBe('true')
   fireEvent.click(within(nav).getByRole('button', { name: 'Todas' }))
-  expect(screen.getByText('01 / 03')).toBeInTheDocument()
+  expect(screen.getAllByText('01 / 03')[0]).toBeInTheDocument()
 })
 
 test('el índice lista las obras y permite saltar a una', async () => {
   renderAt('/')
   await screen.findByRole('heading', { name: 'Obra 1' })
-  fireEvent.click(screen.getByRole('button', { name: /Índice/ }))
+  fireEvent.click(screen.getByRole('button', { name: /Obras/ }))
   const dialog = screen.getByRole('dialog', { name: 'Índice de obras' })
   fireEvent.click(within(dialog).getByRole('button', { name: /Mural 3/ }))
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(screen.getByRole('heading', { level: 1, name: 'Mural 3' })).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: /Índice/ }))
+  fireEvent.click(screen.getByRole('button', { name: /Obras/ }))
   fireEvent.keyDown(window, { key: 'Escape' })
   expect(screen.queryByRole('dialog')).toBeNull()
 })
@@ -303,7 +303,7 @@ describe('visor de detalle', () => {
   test('el botón abre el visor en alta resolución; Escape lo cierra y devuelve el foco', async () => {
     renderAt('/')
     await screen.findByRole('heading', { name: 'Obra 1' })
-    const open = screen.getByRole('button', { name: /Ver detalle/ })
+    const open = screen.getByRole('button', { name: /Ampliar/ })
     open.focus()
     fireEvent.click(open)
     const dialog = screen.getByRole('dialog', { name: 'Detalle de Obra 1' })
@@ -317,7 +317,7 @@ describe('visor de detalle', () => {
   test('acercar, alejar y restablecer con botones y teclado; las flechas no cambian de obra', async () => {
     renderAt('/')
     await screen.findByRole('heading', { name: 'Obra 1' })
-    fireEvent.click(screen.getByRole('button', { name: /Ver detalle/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Ampliar/ }))
     const dialog = screen.getByRole('dialog')
     const layer = dialog.querySelector<HTMLElement>('.sc-zoom-layer')!
     fireEvent.click(within(dialog).getByRole('button', { name: 'Acercar' }))
@@ -336,7 +336,7 @@ describe('visor de detalle', () => {
     listImpl = async () => [work(1, { cover: null })]
     renderAt('/')
     await screen.findByRole('heading', { name: 'Obra 1' })
-    expect(screen.queryByRole('button', { name: /Ver detalle/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Ampliar/ })).toBeNull()
   })
 })
 
@@ -362,7 +362,7 @@ describe('vista compacta (móvil)', () => {
     listImpl = async () => [work(1, { description: 'Grafito sobre papel.', instagram_url: 'https://www.instagram.com/p/DAbc123/' })]
     renderAt('/')
     await screen.findByRole('heading', { name: 'Obra 1' })
-    const btn = screen.getByRole('button', { name: 'Detalles de la obra' })
+    const btn = screen.getByRole('button', { name: 'Información' })
     btn.focus()
     fireEvent.click(btn)
     const sheet = screen.getByRole('dialog', { name: 'Detalles de Obra 1' })
@@ -380,11 +380,23 @@ describe('vista compacta (móvil)', () => {
   test('el índice también filtra por categoría', async () => {
     renderAt('/')
     await screen.findByRole('heading', { name: 'Obra 1' })
-    fireEvent.click(screen.getByRole('button', { name: /Índice/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Obras/ }))
     const dialog = screen.getByRole('dialog', { name: 'Índice de obras' })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Murales' }))
     expect(within(dialog).queryByRole('button', { name: /Obra 1/ })).toBeNull()
     fireEvent.click(within(dialog).getByRole('button', { name: /Mural 3/ }))
     expect(screen.getByTestId('where').textContent).toBe('/obra/obra-3?categoria=murales')
   })
+})
+
+test('móvil: la pista de deslizar se muestra, y los botones del pie cambian de obra y la ocultan', async () => {
+  localStorage.removeItem('sc-swipe-hint')
+  renderAt('/')
+  await screen.findByRole('heading', { level: 1, name: 'Obra 1' })
+  expect(screen.getByText('Desliza para ver más obras')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Ir a la siguiente obra' }))
+  expect(await screen.findByRole('heading', { level: 1, name: 'Obra 2' })).toBeInTheDocument()
+  expect(screen.queryByText('Desliza para ver más obras')).toBeNull()
+  expect(localStorage.getItem('sc-swipe-hint')).toBe('1')
+  localStorage.removeItem('sc-swipe-hint')
 })
