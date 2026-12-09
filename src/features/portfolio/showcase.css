@@ -377,6 +377,7 @@ button.sc-cta:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
     border: 1px solid var(--line); background: var(--glass); backdrop-filter: blur(10px); color: var(--ink); touch-action: manipulation;
   }
   .sc-chev:active { transform: scale(0.94); }
+  @media (max-width: 380px) { .sc-pager { left: calc(50% + 10px); } }
   .sc-mcount { min-width: 44px; text-align: center; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
   .sc-hint {
     display: block; position: absolute; left: 50%; top: 2px; transform: translateX(-50%); z-index: 3; margin: 0; padding: 8px 14px;
