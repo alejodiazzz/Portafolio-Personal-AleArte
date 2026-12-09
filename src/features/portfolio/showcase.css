@@ -88,7 +88,7 @@ body:has(> #root > .sc) { margin: 0; } /* sin el margen por defecto del navegado
 }
 .sc-info > * { flex: none; }
 .sc-info > .sc-desc {
-  flex: 0 1 auto; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden;
+  flex: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden;
 }
 .sc-readmore {
   all: unset; cursor: pointer; box-sizing: border-box; min-height: 44px; display: inline-flex; align-items: center;
