@@ -393,10 +393,10 @@ test('móvil: la pista de deslizar se muestra, y los botones del pie cambian de 
   localStorage.removeItem('sc-swipe-hint')
   renderAt('/')
   await screen.findByRole('heading', { level: 1, name: 'Obra 1' })
-  expect(screen.getByText('Desliza para ver más obras')).toBeInTheDocument()
+  expect(screen.getByText('Desliza: ↔ obras · ↑ información')).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: 'Ir a la siguiente obra' }))
   expect(await screen.findByRole('heading', { level: 1, name: 'Obra 2' })).toBeInTheDocument()
-  expect(screen.queryByText('Desliza para ver más obras')).toBeNull()
+  expect(screen.queryByText('Desliza: ↔ obras · ↑ información')).toBeNull()
   expect(localStorage.getItem('sc-swipe-hint')).toBe('1')
   localStorage.removeItem('sc-swipe-hint')
 })
@@ -422,4 +422,20 @@ test('el cambio de obra se anuncia con un aviso breve y no con toda la ficha', a
   expect(document.querySelector('.sc-sr')).toHaveTextContent('Obra 2 de 3: Obra 2')
   expect(document.querySelector('.sc-sr')?.getAttribute('role')).toBe('status')
   expect(document.querySelector('.sc-info')?.getAttribute('aria-live')).toBeNull()
+})
+
+test('móvil: deslizar hacia arriba abre la ficha y hacia abajo la cierra', async () => {
+  renderAt('/obra/obra-2')
+  const title = await screen.findByRole('heading', { level: 1, name: 'Obra 2' })
+  const touch = (el: Element, x0: number, y0: number, x1: number, y1: number) => {
+    fireEvent.touchStart(el, { touches: [{ clientX: x0, clientY: y0 }] })
+    fireEvent.touchEnd(el, { changedTouches: [{ clientX: x1, clientY: y1 }] })
+  }
+  touch(title, 200, 500, 205, 380) // hacia arriba
+  const dialog = await screen.findByRole('dialog', { name: /Detalles de Obra 2/ })
+  touch(dialog, 200, 300, 205, 420) // hacia abajo, con el contenido arriba del todo
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  // un deslizamiento corto o diagonal no la abre
+  touch(title, 200, 500, 260, 470)
+  expect(screen.queryByRole('dialog')).toBeNull()
 })

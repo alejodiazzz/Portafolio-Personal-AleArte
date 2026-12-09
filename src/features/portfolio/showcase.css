@@ -323,7 +323,7 @@ button.sc-cta:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 .sc-sheet {
   width: min(560px, 100%); max-height: 85dvh; overflow: auto; padding: 10px 22px max(26px, env(safe-area-inset-bottom));
   border-radius: 22px 22px 0 0; background: color-mix(in srgb, var(--bg) 86%, #000); color: var(--ink);
-  box-shadow: 0 -20px 50px -20px rgba(0, 0, 0, 0.5); animation: sc-sheet-up 0.4s var(--ease) both;
+  box-shadow: 0 -20px 50px -20px rgba(0, 0, 0, 0.5); animation: sc-sheet-up 0.4s var(--ease) both; overscroll-behavior: contain;
 }
 @keyframes sc-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
 .sc-sheet-grip { width: 40px; height: 4px; margin: 0 auto 14px; border-radius: 2px; background: var(--line); }

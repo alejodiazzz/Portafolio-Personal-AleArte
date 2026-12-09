@@ -131,6 +131,8 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
     const dx = e.changedTouches[0].clientX - start.x
     const dy = e.changedTouches[0].clientY - start.y
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) navigateBy(dx < 0 ? 1 : -1)
+    // Deslizar hacia arriba despliega la ficha de la obra (solo en la vista móvil de una pantalla).
+    else if (dy < -60 && Math.abs(dy) > Math.abs(dx) * 1.5 && (window.matchMedia?.(MOBILE_QUERY).matches ?? true)) setInfoOpen(true)
   }
 
   // En móvil la barra de categorías se desplaza: mantener visible la activa.
@@ -478,12 +480,13 @@ function Artwork({ current, dir, index, total, hint, onSwipe, onZoom }: { curren
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
       </div>
-      {hint && <p className="sc-hint" aria-hidden="true">Desliza para ver más obras</p>}
+      {hint && <p className="sc-hint" aria-hidden="true">Desliza: ↔ obras · ↑ información</p>}
     </div>
   )
 }
 
 const HINT_KEY = 'sc-swipe-hint'
+const MOBILE_QUERY = '(max-width: 820px)'
 const FINE_POINTER = '(hover: hover) and (pointer: fine)'
 
 function Piece({ work, className, priority = false, onZoom }: { work: ShowcaseArtwork; className: string; priority?: boolean; onZoom?: () => void }) {
