@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 
+const fakeMap = vi.hoisted(() => ({ flyTo: () => {}, fitBounds: () => {}, setView: () => {} }))
+
 vi.mock('react-leaflet', () => ({
   MapContainer: ({ children }: { children: React.ReactNode }) => <div data-testid="leaflet-map">{children}</div>,
   TileLayer: () => null,
@@ -9,7 +11,7 @@ vi.mock('react-leaflet', () => ({
   ),
   Popup: ({ children }: { children: React.ReactNode }) => <div data-testid="leaflet-popup">{children}</div>,
   CircleMarker: () => null,
-  useMap: () => ({ flyTo: vi.fn() }),
+  useMap: () => fakeMap,
 }))
 vi.mock('react-leaflet-markercluster', () => ({
   default: ({ children }: { children: React.ReactNode }) => (
