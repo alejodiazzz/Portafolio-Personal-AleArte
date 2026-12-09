@@ -170,8 +170,8 @@ test('deslizar en ambos sentidos anima la entrada y la salida', async () => {
   await screen.findByRole('heading', { name: 'Obra 2' })
   const art = document.querySelector('.sc-art')!
   const swipe = (from: number, to: number) => {
-    fireEvent.touchStart(art, { touches: [{ clientX: from }] })
-    fireEvent.touchEnd(art, { changedTouches: [{ clientX: to }] })
+    fireEvent.touchStart(art, { touches: [{ clientX: from, clientY: 200 }] })
+    fireEvent.touchEnd(art, { changedTouches: [{ clientX: to, clientY: 205 }] })
   }
   swipe(300, 100) // hacia la izquierda → siguiente
   expect(screen.getByRole('heading', { level: 1, name: 'Mural 3' })).toBeInTheDocument()
@@ -399,4 +399,27 @@ test('móvil: la pista de deslizar se muestra, y los botones del pie cambian de 
   expect(screen.queryByText('Desliza para ver más obras')).toBeNull()
   expect(localStorage.getItem('sc-swipe-hint')).toBe('1')
   localStorage.removeItem('sc-swipe-hint')
+})
+
+test('deslizar funciona fuera de la obra (p. ej. sobre el título), pero no si empieza en un botón ni es un gesto vertical', async () => {
+  renderAt('/obra/obra-2')
+  const title = await screen.findByRole('heading', { level: 1, name: 'Obra 2' })
+  const touch = (el: Element, x0: number, y0: number, x1: number, y1: number) => {
+    fireEvent.touchStart(el, { touches: [{ clientX: x0, clientY: y0 }] })
+    fireEvent.touchEnd(el, { changedTouches: [{ clientX: x1, clientY: y1 }] })
+  }
+  touch(screen.getByRole('button', { name: 'Ir a la siguiente obra' }), 300, 100, 100, 100)
+  expect(screen.getByRole('heading', { level: 1, name: 'Obra 2' })).toBeInTheDocument() // empezó en un botón
+  touch(title, 300, 100, 280, 400)
+  expect(screen.getByRole('heading', { level: 1, name: 'Obra 2' })).toBeInTheDocument() // gesto vertical
+  touch(title, 300, 100, 100, 110)
+  expect(screen.getByRole('heading', { level: 1, name: 'Mural 3' })).toBeInTheDocument() // horizontal sobre el título
+})
+
+test('el cambio de obra se anuncia con un aviso breve y no con toda la ficha', async () => {
+  renderAt('/obra/obra-2')
+  await screen.findByRole('heading', { level: 1, name: 'Obra 2' })
+  expect(document.querySelector('.sc-sr')).toHaveTextContent('Obra 2 de 3: Obra 2')
+  expect(document.querySelector('.sc-sr')?.getAttribute('role')).toBe('status')
+  expect(document.querySelector('.sc-info')?.getAttribute('aria-live')).toBeNull()
 })

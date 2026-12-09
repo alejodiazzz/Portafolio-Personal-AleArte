@@ -61,6 +61,10 @@ function Frame({ color, children }: { color: string | null; children: React.Reac
   const bg = readableBackground(safeColor(color))
   useEffect(() => {
     document.body.style.backgroundColor = bg // evita el blanco al hacer "rebote" en móvil
+    // La barra del navegador móvil toma el color de la obra.
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.appendChild(meta) }
+    meta.content = bg
     return () => { document.body.style.backgroundColor = '' }
   }, [bg])
   return (
@@ -95,6 +99,38 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
   const step = (d: 1 | -1) => {
     setDir(d)
     go(list[(index + d + list.length) % list.length])
+  }
+
+  // Pista de "desliza" (solo móvil): se oculta al primer cambio de obra o a los 7 s.
+  const [hint, setHint] = useState(() => {
+    try { return localStorage.getItem(HINT_KEY) !== '1' } catch { return true }
+  })
+  useEffect(() => {
+    if (!hint) return
+    const t = setTimeout(() => setHint(false), 7000)
+    return () => clearTimeout(t)
+  }, [hint])
+  const navigateBy = (d: 1 | -1) => {
+    if (hint) {
+      setHint(false)
+      try { localStorage.setItem(HINT_KEY, '1') } catch { /* sin almacenamiento: la pista reaparece */ }
+    }
+    step(d)
+  }
+
+  // Deslizar funciona en toda la pantalla, salvo sobre controles y diálogos.
+  const touch = useRef<{ x: number; y: number } | null>(null)
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.target as HTMLElement
+    touch.current = anyDialog || t.closest('button, a, input, nav, [role="dialog"]') ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }
+  }
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = touch.current
+    touch.current = null
+    if (!start) return
+    const dx = e.changedTouches[0].clientX - start.x
+    const dy = e.changedTouches[0].clientY - start.y
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) navigateBy(dx < 0 ? 1 : -1)
   }
 
   // En móvil la barra de categorías se desplaza: mantener visible la activa.
@@ -170,7 +206,7 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
 
   return (
     <Frame color={backgroundOf(current.cover)}>
-      <div className="sc-stage">
+      <div className="sc-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <a className="sc-skip" href="#contenido">Saltar al contenido</a>
         <header className="sc-header">
           <Link to="/" className="sc-brand" aria-label="Alejandro Díaz · Ale Arte"><span className="sc-signature" aria-hidden="true" /></Link>
@@ -192,7 +228,8 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
         </header>
 
         <main id="contenido" className="sc-main" tabIndex={-1}>
-        <section className="sc-info" aria-live="polite">
+        <p className="sc-sr" role="status">{`Obra ${index + 1} de ${list.length}: ${current.title}`}</p>
+        <section className="sc-info">
           <div className="sc-nav">
             <button type="button" className="sc-arrow" aria-label="Obra anterior" onClick={() => step(-1)}>←</button>
             <button type="button" className="sc-arrow" aria-label="Obra siguiente" onClick={() => step(1)}>→</button>
@@ -241,7 +278,7 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
           )}
         </section>
 
-        <Artwork current={current} dir={dir} index={index} total={list.length} onSwipe={step} onZoom={() => setZoomOpen(true)} />
+        <Artwork current={current} dir={dir} index={index} total={list.length} hint={hint} onSwipe={navigateBy} onZoom={() => setZoomOpen(true)} />
 
         <aside className="sc-side">
           {auction ? <AuctionSide auction={auction} /> : <>
@@ -398,7 +435,7 @@ function AuctionCta({ auction, onBid, whatsapp }: { auction: Auction; onBid: () 
 }
 
 /** La obra "colgada": entra en arco y la anterior sale; deslizar en móvil. */
-function Artwork({ current, dir, index, total, onSwipe, onZoom }: { current: ShowcaseArtwork; dir: 1 | -1; index: number; total: number; onSwipe: (d: 1 | -1) => void; onZoom: () => void }) {
+function Artwork({ current, dir, index, total, hint, onSwipe, onZoom }: { current: ShowcaseArtwork; dir: 1 | -1; index: number; total: number; hint: boolean; onSwipe: (d: 1 | -1) => void; onZoom: () => void }) {
   // La obra que sale se calcula durante el render (no en un efecto): así, en el mismo render en que entra
   // la nueva, la anterior sigue montada y React conserva su elemento en vez de desmontarlo y recrearlo.
   const [shown, setShown] = useState<{ id: string; work: ShowcaseArtwork; leaving: { work: ShowcaseArtwork; dir: 1 | -1 } | null }>(
@@ -412,35 +449,9 @@ function Artwork({ current, dir, index, total, onSwipe, onZoom }: { current: Sho
     return () => clearTimeout(t)
   }, [shown.leaving])
 
-  // Pista de "desliza" (solo móvil): se oculta al primer cambio de obra o a los 7 s.
-  const [hint, setHint] = useState(() => {
-    try { return localStorage.getItem(HINT_KEY) !== '1' } catch { return true }
-  })
-  useEffect(() => {
-    if (!hint) return
-    const t = setTimeout(() => setHint(false), 7000)
-    return () => clearTimeout(t)
-  }, [hint])
-  const go = (d: 1 | -1) => {
-    if (hint) {
-      setHint(false)
-      try { localStorage.setItem(HINT_KEY, '1') } catch { /* sin almacenamiento: la pista reaparece */ }
-    }
-    onSwipe(d)
-  }
-
-  const touchX = useRef<number | null>(null)
+  const go = onSwipe
   return (
-    <div
-      className="sc-art"
-      onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
-      onTouchEnd={(e) => {
-        if (touchX.current == null) return
-        const d = e.changedTouches[0].clientX - touchX.current
-        touchX.current = null
-        if (Math.abs(d) > 50) go(d < 0 ? 1 : -1)
-      }}
-    >
+    <div className="sc-art">
       {/* Misma key que tenía al estar en pantalla: React reutiliza el elemento y su imagen ya decodificada.
           Si se recreara, el celular tendría que volver a decodificarla y la obra que sale desaparecería de golpe. */}
       {leaving && leaving.work.id !== current.id && (
