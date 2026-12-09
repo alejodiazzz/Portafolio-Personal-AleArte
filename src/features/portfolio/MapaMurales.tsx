@@ -130,6 +130,7 @@ export function MapaMurales({
         <MapContainer
           center={[4.65, -74.05]}
           zoom={12}
+          maxZoom={19}
           style={{ height: '100%', width: '100%' } as CSSProperties}>
           <TileLayer
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -139,11 +140,11 @@ export function MapaMurales({
           <FitToMurals works={works} />
           <>
             <MarkerClusterGroup
-              disableClusteringAtZoom={14}
-              spiderfyOnMaxZoom={false}
+              spiderfyOnMaxZoom={true}
+              spiderfyDistanceMultiplier={1.6}
               showCoverageOnHover={false}
               zoomToBoundsOnClick={true}
-              maxClusterRadius={50}
+              maxClusterRadius={44}
               iconCreateFunction={clusterIcon}>
               {groups.map((g, i) => {
                 const first = g.murals[0]
@@ -156,7 +157,7 @@ export function MapaMurales({
                     icon={muralIcon(i, g.murals.length)}
                     title={label}
                     alt={`Mural: ${label}`}>
-                    <Popup maxWidth={300} minWidth={240}>
+                    <Popup maxWidth={300} minWidth={240} autoPanPaddingTopLeft={[24, 120]} autoPanPaddingBottomRight={[24, 90]}>
                       <div className="sc-mapa-popup-group">
                         {many && (
                           <p className="sc-mapa-popup-head">
