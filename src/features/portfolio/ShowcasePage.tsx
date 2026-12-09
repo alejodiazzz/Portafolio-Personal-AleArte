@@ -348,6 +348,7 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
       {zoomOpen && current.cover && (
         <ZoomViewer
           image={current.cover}
+          color={backgroundOf(current.cover)}
           title={current.title}
           alt={current.cover.image_alt ?? `${current.title}${current.technique ? `, ${current.technique}` : ''}`}
           onClose={() => setZoomOpen(false)}

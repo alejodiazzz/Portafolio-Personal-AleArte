@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react'
 import { imageUrl, zoomImageUrl } from '../../lib/cloudinary'
+import { isLightColor, readableBackground, safeColor } from '../../lib/color'
 import type { ArtworkImage } from '../../types'
 import { clampView, MAX_SCALE, zoomAt, type View } from './zoom'
 
@@ -10,12 +11,15 @@ const TAP_MS = 300
  * Visor a pantalla completa para ver detalles: pellizcar, doble toque, rueda del mouse y arrastre.
  * Teclado: + / − / 0 / Escape. Empieza con la imagen ya cargada y cambia a alta resolución al llegar.
  */
-export function ZoomViewer({ image, title, alt, onClose }: { image: ArtworkImage; title: string; alt: string; onClose: () => void }) {
+export function ZoomViewer({ image, title, alt, color, onClose }: { image: ArtworkImage; title: string; alt: string; color?: string | null; onClose: () => void }) {
+  const cutout = !!image.is_cutout
+  // Obra recortada (transparente): se ve sobre el color de fondo de la obra, como en la vitrina, no sobre negro.
+  const bg = cutout ? readableBackground(safeColor(color ?? null)) : null
   const boxRef = useRef<HTMLDivElement>(null)
   const imgRef = useRef<HTMLImageElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const [view, setView] = useState<View>({ s: 1, x: 0, y: 0 })
-  const [src, setSrc] = useState(() => imageUrl(image.storage_path, 1600))
+  const [src, setSrc] = useState(() => imageUrl(image.storage_path, 1600, { cutout }))
   const [hiRes, setHiRes] = useState(false)
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const lastTap = useRef({ t: 0, x: 0, y: 0 })
@@ -41,8 +45,8 @@ export function ZoomViewer({ image, title, alt, onClose }: { image: ArtworkImage
   useEffect(() => {
     const hi = new Image()
     hi.onload = () => { setSrc(hi.src); setHiRes(true) }
-    hi.src = zoomImageUrl(image.storage_path)
-  }, [image.storage_path])
+    hi.src = zoomImageUrl(image.storage_path, { cutout })
+  }, [image.storage_path, cutout])
 
   // Foco, teclado y bloqueo del scroll de fondo.
   useEffect(() => {
@@ -122,7 +126,7 @@ export function ZoomViewer({ image, title, alt, onClose }: { image: ArtworkImage
 
   const zoomed = view.s > 1.05
   return (
-    <div className="sc-zoom" role="dialog" aria-modal="true" aria-label={`Detalle de ${title}`}>
+    <div className={`sc-zoom${bg ? ' has-bg' : ''}${bg && isLightColor(bg) ? ' is-light' : ''}`} style={bg ? ({ '--zbg': bg } as CSSProperties) : undefined} role="dialog" aria-modal="true" aria-label={`Detalle de ${title}`}>
       <div className="sc-zoom-bar">
         <p className="sc-zoom-title">{title}</p>
         <button ref={closeRef} type="button" className="sc-ghost" onClick={onClose}>Cerrar <span aria-hidden="true">✕</span></button>

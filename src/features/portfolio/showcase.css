@@ -295,6 +295,8 @@ button.sc-cta:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
   position: fixed; inset: 0; z-index: 40; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto;
   background: #121110; color: var(--ink); animation: sc-fade 0.25s both;
 }
+.sc-zoom.has-bg { background: var(--zbg); }
+.sc-zoom.has-bg.is-light { --ink: #1a1815; --ink-soft: rgba(26, 24, 21, 0.7); --line: rgba(26, 24, 21, 0.22); --glass: rgba(26, 24, 21, 0.1); }
 .sc-zoom-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px clamp(16px, 3vw, 28px); }
 .sc-zoom-title { font-family: var(--display); font-size: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sc-zoom-box { position: relative; overflow: hidden; display: grid; place-items: center; touch-action: none; user-select: none; cursor: zoom-in; }

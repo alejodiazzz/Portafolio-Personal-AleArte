@@ -47,6 +47,9 @@ export function imageSrcSet(publicId: string, originalWidth?: number | null, opt
 }
 
 /** Versión grande para el visor de detalle (c_limit: nunca agranda más allá del original). */
-export function zoomImageUrl(publicId: string): string {
-  return `https://res.cloudinary.com/${env.cloudinaryCloudName}/image/upload/f_auto,q_auto:best,c_limit,w_2560/${publicId}`
+export function zoomImageUrl(publicId: string, opts: ImageOptions = {}): string {
+  const base = `https://res.cloudinary.com/${env.cloudinaryCloudName}/image/upload/f_auto,q_auto:best,c_limit`
+  if (!opts.cutout) return `${base},w_2560/${publicId}`
+  const { margin, outline, inner } = cutoutParts(2560)
+  return `${base},w_${inner}/bo_${margin}px_solid_rgb:00000000/e_outline:outer:${outline}:0,co_rgb:${MAT_HEX}/${publicId}`
 }
