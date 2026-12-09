@@ -166,8 +166,9 @@ button.sc-cta:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
   .sc-tech { margin-top: 6px; }
   .sc-cta { margin-top: 14px; padding-block: 11px; }
   .sc-location-btn { margin-top: 6px; }
+  .sc-title { font-size: clamp(30px, min(4.2vw, 7dvh), 60px); }
 }
-@media (min-width: 821px) and (max-height: 660px) {
+@media (min-width: 821px) and (max-height: 700px) {
   .sc-info > .sc-desc { --lines: 1; }
 }
 
