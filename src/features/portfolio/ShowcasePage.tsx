@@ -7,7 +7,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { buildWhatsAppLink, instagramUrl } from '../../config/contact'
 import { env } from '../../config/env'
 import { cutoutSize, imageSrcSet, imageUrl } from '../../lib/cloudinary'
-import { backgroundOf, isLightColor, safeColor } from '../../lib/color'
+import { backgroundOf, isLightColor, readableBackground, safeColor } from '../../lib/color'
 import { priceLabel } from '../../lib/price'
 import { useAsync } from '../../lib/useAsync'
 import type { Auction, Category } from '../../types'
@@ -30,6 +30,13 @@ const CTA: Record<ShowcaseArtwork['availability_status'], string> = {
   sold: 'Encarga una similar',
   commission: 'Cotiza la tuya',
 }
+const isLongText = (t: string) => t.length > 150 || t.split('\n').length > 3
+
+const svgProps = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: false } as const
+const IconMenu = () => <svg {...svgProps}><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+const IconMap = () => <svg {...svgProps}><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4zM9 4v13M15 6.5v13" /></svg>
+const IconPin = () => <svg {...svgProps}><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+
 const num = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 })
 const pad = (n: number) => String(n).padStart(2, '0')
 const LEAVE_MS = 700
@@ -51,7 +58,7 @@ export function ShowcasePage() {
 
 /** Contenedor de pantalla completa: color de fondo de la obra y contraste del texto. */
 function Frame({ color, children }: { color: string | null; children: React.ReactNode }) {
-  const bg = safeColor(color)
+  const bg = readableBackground(safeColor(color))
   useEffect(() => {
     document.body.style.backgroundColor = bg // evita el blanco al hacer "rebote" en móvil
     return () => { document.body.style.backgroundColor = '' }
@@ -164,6 +171,7 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
   return (
     <Frame color={backgroundOf(current.cover)}>
       <div className="sc-stage">
+        <a className="sc-skip" href="#contenido">Saltar al contenido</a>
         <header className="sc-header">
           <Link to="/" className="sc-brand" aria-label="Alejandro Díaz · Ale Arte"><span className="sc-signature" aria-hidden="true" /></Link>
           <nav ref={pillsRef} className="sc-pills" aria-label="Categorías">
@@ -176,13 +184,14 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
             ))}
           </nav>
           <button type="button" className="sc-ghost" aria-haspopup="dialog" onClick={() => setIndexOpen(true)}>
-            <span aria-hidden="true">☰</span> Índice
+            <IconMenu /> Índice
           </button>
           <button type="button" className="sc-ghost" aria-label="Ver mapa de murales" onClick={() => navigate('/mapa')}>
-            <span aria-hidden="true">🗺️</span> Mapa
+            <IconMap /> Mapa
           </button>
         </header>
 
+        <main id="contenido" className="sc-main" tabIndex={-1}>
         <section className="sc-info" aria-live="polite">
           <div className="sc-nav">
             <button type="button" className="sc-arrow" aria-label="Obra anterior" onClick={() => step(-1)}>←</button>
@@ -193,6 +202,11 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
           <SubLine work={current} auction={auction} />
           {current.technique && <p className="sc-tech">{current.technique}</p>}
           {current.description && <p className="sc-desc">{current.description}</p>}
+          {current.description && isLongText(current.description) && (
+            <button type="button" className="sc-readmore" aria-haspopup="dialog" onClick={() => setInfoOpen(true)}>
+              Leer más
+            </button>
+          )}
           <div className="sc-actions">
             {auction ? (
               <AuctionCta auction={auction} onBid={() => setBidOpen(true)} whatsapp={buildWhatsAppLink({ artworkTitle: current.title, artworkUrl: url })} />
@@ -221,7 +235,7 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
               onClick={() => setLocationOpen(true)}
               aria-haspopup="dialog"
             >
-              <span aria-hidden="true">📍</span> Ver ubicación en el mapa
+              <IconPin /> Ver ubicación en el mapa
             </button>
           )}
         </section>
@@ -241,6 +255,7 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
             {category && <div><dt>Categoría</dt><dd>{category.name}</dd></div>}
           </dl>
         </aside>
+        </main>
 
         <footer className="sc-footer">
           <div className="sc-social">
@@ -284,7 +299,7 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
               onClick={() => setLocationOpen(true)}
               aria-haspopup="dialog"
             >
-              <span aria-hidden="true">📍</span> Ver ubicación en el mapa
+              <IconPin /> Ver ubicación en el mapa
             </button>
           )}
         </DetailsSheet>

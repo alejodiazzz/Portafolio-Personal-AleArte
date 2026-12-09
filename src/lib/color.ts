@@ -77,7 +77,32 @@ const AUTO_LIGHT_MIN_LUM = 0.45
  * Así cualquier color, también el elegido a mano en el panel, se lee.
  */
 export function isLightColor(hex: string): boolean {
-  return luminance(hex) > WHITE_TEXT_MAX_LUM
+  return luminance(hex) >= DARK_TEXT_MIN_LUM
+}
+
+/**
+ * Entre blanco y oscuro hay una franja (luminancia ~0.18–0.30) donde NINGUNO llega a 4.5:1, sobre todo con
+ * el texto secundario semitransparente. Fuera de ella: texto oscuro (≥ 0.30) o blanco (≤ 0.14).
+ */
+const DARK_TEXT_MIN_LUM = 0.3
+const WHITE_TEXT_SAFE_LUM = 0.14
+
+/** Devuelve un fondo legible: si cae en la franja sin contraste, se acerca al lado más próximo. */
+export function readableBackground(hex: string): string {
+  const lum = luminance(hex)
+  if (lum >= DARK_TEXT_MIN_LUM || lum <= WHITE_TEXT_SAFE_LUM) return hex
+  const darken = lum - WHITE_TEXT_SAFE_LUM <= DARK_TEXT_MIN_LUM - lum
+  const n = parseInt(hex.slice(1), 16)
+  const [h, s, l0] = toHsl([n >> 16, (n >> 8) & 255, n & 255])
+  let l = l0
+  let out = hex
+  for (let i = 0; i < 100; i++) {
+    l += darken ? -0.01 : 0.01
+    out = toHex(fromHsl(h, s, Math.min(1, Math.max(0, l))))
+    const v = luminance(out)
+    if (darken ? v <= WHITE_TEXT_SAFE_LUM : v >= DARK_TEXT_MIN_LUM) break
+  }
+  return out
 }
 
 /** Fondo del escaparate para una imagen: el elegido en el panel o, si no hay, el automático. */

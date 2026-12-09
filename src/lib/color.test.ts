@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { DEFAULT_BG, backgroundOf, dominantColor, isLightColor, safeColor } from './color'
+import { DEFAULT_BG, backgroundOf, dominantColor, isLightColor, readableBackground, safeColor } from './color'
 
 /** Construye RGBA a partir de [color, cantidad de píxeles]. */
 function pixels(...parts: [[number, number, number], number][]): Uint8ClampedArray {
@@ -63,8 +63,8 @@ describe('isLightColor', () => {
     expect(isLightColor('#f0e8d8')).toBe(true)
     expect(isLightColor('#1f3b7a')).toBe(false)
   })
-  test('tonos medios (color elegido a mano) usan texto oscuro: con blanco no llegarían a 4.5:1', () => {
-    expect(isLightColor('#808080')).toBe(true)
+  test('tonos medios (color elegido a mano) se corrigen con readableBackground y quedan legibles', () => {
+    expect(isLightColor(readableBackground('#808080'))).toBe(false)
     expect(isLightColor('#3a6ea5')).toBe(false)
   })
 })
@@ -82,5 +82,30 @@ describe('safeColor', () => {
     expect(safeColor('#1f3b7a')).toBe('#1f3b7a')
     expect(safeColor(null)).toBe(DEFAULT_BG)
     expect(safeColor('red;background:url(x)')).toBe(DEFAULT_BG)
+  })
+})
+
+describe('readableBackground', () => {
+  const lum = (hex: string) => {
+    const n = parseInt(hex.slice(1), 16)
+    const f = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }
+    return 0.2126 * f(n >> 16) + 0.7152 * f((n >> 8) & 255) + 0.0722 * f(n & 255)
+  }
+  test('un azul de tono medio (sin contraste con ningún texto) se oscurece', () => {
+    const out = readableBackground('#1a86ab')
+    expect(out).not.toBe('#1a86ab')
+    expect(lum(out)).toBeLessThanOrEqual(0.14)
+  })
+  test('colores ya legibles no cambian', () => {
+    expect(readableBackground('#183961')).toBe('#183961')
+    expect(readableBackground('#f0e8d8')).toBe('#f0e8d8')
+  })
+  test('cualquier gris queda con contraste ≥ 4.5:1 frente a blanco u oscuro', () => {
+    for (let v = 0; v <= 255; v += 5) {
+      const hex = '#' + v.toString(16).padStart(2, '0').repeat(3)
+      const out = readableBackground(hex)
+      const L = lum(out)
+      expect(L >= 0.3 || L <= 0.14).toBe(true)
+    }
   })
 })
