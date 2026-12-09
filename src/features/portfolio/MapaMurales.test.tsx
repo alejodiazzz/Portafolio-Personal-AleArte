@@ -61,3 +61,15 @@ test('muestra contador singular cuando hay un mural', () => {
   renderMapa([m()])
   expect(screen.getByText('1 mural')).toBeInTheDocument()
 })
+
+test('murales en la misma ubicación comparten pin y todos aparecen en el popup', () => {
+  const onObraClick = vi.fn()
+  renderMapa([m(), m({ id: 'm2', slug: 'mural-2', title: 'Mural Dos' })], onObraClick)
+  expect(screen.getAllByTestId('leaflet-marker')).toHaveLength(1)
+  const popup = screen.getByTestId('leaflet-popup')
+  expect(popup).toHaveTextContent('2 murales en este lugar')
+  expect(popup).toHaveTextContent('Mural Uno')
+  expect(popup).toHaveTextContent('Mural Dos')
+  fireEvent.click(within(popup).getAllByRole('button', { name: /Ver obra/ })[1])
+  expect(onObraClick).toHaveBeenCalledWith('mural-2')
+})

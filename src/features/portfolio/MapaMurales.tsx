@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import * as L from 'leaflet'
 import type { Map as LeafletMap } from 'leaflet'
 import { MapContainer, TileLayer, Marker, Popup, useMap, CircleMarker } from 'react-leaflet'
@@ -6,33 +6,46 @@ import MarkerClusterGroup from 'react-leaflet-markercluster'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
 import { imageUrl } from '../../lib/cloudinary'
-import type { MuralMarker } from './mapa'
+import { agruparPorUbicacion, type MuralMarker } from './mapa'
 
 const COLORS = [
-  '#183961', '#f0e8d8', '#7a1f2b', '#2d5a27', '#8a4b23', '#5b3a2e',
-  '#b5838d', '#4a6fa5', '#c9a227', '#6b645c',
+  '#183961', '#7a1f2b', '#2d5a27', '#8a4b23', '#5b3a2e',
+  '#4a6fa5', '#9a7b12', '#6b3f69', '#2a6f6b', '#6b645c',
 ]
 
-/** Detalle a 120%: marcador circular con borde doble y punto central, sin emojis ni gradientes. */
-function muralIcon(index: number) {
+const PIN_PATH = 'M20 1C9.5 1 1 9.5 1 20c0 14.5 19 33 19 33s19-18.5 19-33C39 9.5 30.5 1 20 1z'
+
+/** Pin en forma de gota: color propio, borde blanco y, si hay varios murales en el mismo lugar, su cantidad. */
+function muralIcon(index: number, count: number) {
   const color = COLORS[index % COLORS.length]
+  const inner = count > 1
+    ? `<text x="20" y="25" text-anchor="middle" font-size="15" font-weight="700" fill="${color}" font-family="system-ui, sans-serif">${count}</text>`
+    : ''
   return L.divIcon({
     className: 'sc-mural-icon',
-    html: `
-      <div style="
-        width: 34px; height: 34px;
-        border-radius: 50%;
-        background: ${color};
-        border: 3.5px solid #ffffff;
-        box-shadow: 0 4px 10px -2px rgba(0,0,0,0.5);
-        display: flex; align-items: center; justify-content: center;
-      ">
-        <div style="width: 13px; height: 13px; border-radius: 50%; background: #ffffff; box-shadow: 0 0 0 1px rgba(0,0,0,0.08);"></div>
-      </div>
-    `,
-    iconSize: [34, 34],
-    iconAnchor: [17, 34],
-    popupAnchor: [0, -28],
+    html: `<div class="sc-pin"><svg viewBox="0 0 40 54" width="40" height="54" aria-hidden="true" focusable="false">
+      <path d="${PIN_PATH}" fill="${color}" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="20" cy="20" r="${count > 1 ? 11 : 7}" fill="#fff"/>${inner}
+    </svg></div>`,
+    iconSize: [40, 54],
+    iconAnchor: [20, 54],
+    popupAnchor: [0, -48],
+    count,
+  } as L.DivIconOptions)
+}
+
+/** Clúster coherente con los pines: círculo azul oscuro con la suma real de murales (no de pines). */
+type ClusterLike = { getAllChildMarkers: () => L.Marker[] }
+
+function clusterIcon(cluster: ClusterLike) {
+  const total = cluster.getAllChildMarkers().reduce((n, mk) => {
+    const opts = mk.options.icon?.options as { count?: number } | undefined
+    return n + (opts?.count ?? 1)
+  }, 0)
+  return L.divIcon({
+    className: 'sc-cluster-wrap',
+    html: `<div class="sc-cluster"><span>${total}</span></div>`,
+    iconSize: [44, 44],
   })
 }
 
@@ -92,6 +105,7 @@ export function MapaMurales({
   }
 
   const goObra = (slug: string) => { onObraClick?.(slug) }
+  const groups = useMemo(() => agruparPorUbicacion(works), [works])
 
   if (works.length === 0) {
     return (
@@ -124,25 +138,52 @@ export function MapaMurales({
           <MapBridge onMap={handleMap} />
           <FitToMurals works={works} />
           <>
-            <MarkerClusterGroup disableClusteringAtZoom={13} spiderfyOnMaxZoom={false} showCoverageOnHover={false} zoomToBoundsOnClick={true}>
-              {works.map((m, i) => (
-                <Marker key={m.id} position={[m.latitude, m.longitude]} icon={muralIcon(i)} title={m.title} alt={`Mural: ${m.title}`}>
-                  <Popup>
-                    <div className="sc-mapa-popup">
-                      {m.cover && (
-                        <img src={imageUrl(m.cover.storage_path, 400)} alt="" className="sc-mapa-popup-img" loading="lazy" />
-                      )}
-                      <div className="sc-mapa-popup-body">
-                        <h3 className="sc-mapa-popup-title">{m.title}</h3>
-                        {m.locationName && <p className="sc-mapa-popup-place">{m.locationName}</p>}
+            <MarkerClusterGroup
+              disableClusteringAtZoom={14}
+              spiderfyOnMaxZoom={false}
+              showCoverageOnHover={false}
+              zoomToBoundsOnClick={true}
+              maxClusterRadius={50}
+              iconCreateFunction={clusterIcon}>
+              {groups.map((g, i) => {
+                const first = g.murals[0]
+                const many = g.murals.length > 1
+                const label = many ? `${g.murals.length} murales en ${first.locationName ?? 'este lugar'}` : first.title
+                return (
+                  <Marker
+                    key={g.key}
+                    position={[g.latitude, g.longitude]}
+                    icon={muralIcon(i, g.murals.length)}
+                    title={label}
+                    alt={`Mural: ${label}`}>
+                    <Popup maxWidth={300} minWidth={240}>
+                      <div className="sc-mapa-popup-group">
+                        {many && (
+                          <p className="sc-mapa-popup-head">
+                            {g.murals.length} murales en este lugar{first.locationName ? ` · ${first.locationName}` : ''}
+                          </p>
+                        )}
+                        <ul className="sc-mapa-popup-list">
+                          {g.murals.map((m) => (
+                            <li key={m.id} className="sc-mapa-popup">
+                              {m.cover && (
+                                <img src={imageUrl(m.cover.storage_path, 400)} alt="" className="sc-mapa-popup-img" loading="lazy" />
+                              )}
+                              <div className="sc-mapa-popup-body">
+                                <h3 className="sc-mapa-popup-title">{m.title}</h3>
+                                {!many && m.locationName && <p className="sc-mapa-popup-place">{m.locationName}</p>}
+                                <button type="button" className="sc-mapa-popup-btn" onClick={() => goObra(m.slug)}>
+                                  Ver obra <span aria-hidden="true">→</span>
+                                </button>
+                              </div>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
-                      <button type="button" className="sc-mapa-popup-btn" onClick={() => goObra(m.slug)}>
-                        Ver obra <span aria-hidden="true">→</span>
-                      </button>
-                    </div>
-                  </Popup>
-                </Marker>
-              ))}
+                    </Popup>
+                  </Marker>
+                )
+              })}
             </MarkerClusterGroup>
             {user && (
               <CircleMarker center={[user.lat, user.lon]} radius={9} color="#183961" fillColor="#ffffff" fillOpacity={0.95} weight={2}>

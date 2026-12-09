@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { ShowcaseArtwork } from './api'
-import { muralesConUbicacion } from './mapa'
+import { agruparPorUbicacion, muralesConUbicacion, type MuralMarker } from './mapa'
 
 const cover = (id: string): ShowcaseArtwork['cover'] => ({
   id, artwork_id: id, storage_path: `ale-arte/artworks/${id}/x`, image_alt: null,
@@ -56,4 +56,20 @@ test('categoría desconocida queda sin nombre', () => {
   const works = [work('a1', { latitude: 4.65, longitude: -74.05, category_id: 'c9' })]
   const [m] = muralesConUbicacion(works, CATS)
   expect(m.categoryName).toBeNull()
+})
+
+const mk = (id: string, latitude: number, longitude: number): MuralMarker => ({
+  id, slug: id, title: id, latitude, longitude, locationName: null, cover: null, categoryName: null,
+})
+
+test('agruparPorUbicacion junta murales con las mismas coordenadas', () => {
+  const groups = agruparPorUbicacion([mk('a', 5.71, -72.93), mk('b', 5.71, -72.93), mk('c', 5.8, -72.9)])
+  expect(groups).toHaveLength(2)
+  expect(groups[0].murals.map((m) => m.id)).toEqual(['a', 'b'])
+  expect(groups[1].murals).toHaveLength(1)
+})
+
+test('agruparPorUbicacion tolera diferencias de GPS menores a ~1 m', () => {
+  const groups = agruparPorUbicacion([mk('a', 5.710001, -72.93), mk('b', 5.710004, -72.93)])
+  expect(groups).toHaveLength(1)
 })

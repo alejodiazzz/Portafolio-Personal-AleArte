@@ -27,3 +27,22 @@ export function muralesConUbicacion(works: ShowcaseArtwork[], categories: { id: 
       categoryName: w.category_id ? catById.get(w.category_id) ?? null : null,
     }))
 }
+
+export type MuralGroup = {
+  key: string
+  latitude: number
+  longitude: number
+  murals: MuralMarker[]
+}
+
+/** Agrupa murales que comparten ubicación (≈1 m) para que ninguno quede tapado por otro pin. */
+export function agruparPorUbicacion(murals: MuralMarker[]): MuralGroup[] {
+  const groups = new Map<string, MuralGroup>()
+  for (const m of murals) {
+    const key = `${m.latitude.toFixed(5)},${m.longitude.toFixed(5)}`
+    const g = groups.get(key)
+    if (g) g.murals.push(m)
+    else groups.set(key, { key, latitude: m.latitude, longitude: m.longitude, murals: [m] })
+  }
+  return [...groups.values()]
+}
