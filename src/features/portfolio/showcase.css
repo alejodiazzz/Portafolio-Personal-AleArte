@@ -88,7 +88,7 @@ body:has(> #root > .sc) { margin: 0; } /* sin el margen por defecto del navegado
 }
 .sc-info > * { flex: none; }
 .sc-info > .sc-desc {
-  flex: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden;
+  --lines: 4; flex: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); line-clamp: var(--lines); overflow: hidden;
 }
 .sc-readmore {
   all: unset; cursor: pointer; box-sizing: border-box; min-height: 44px; display: inline-flex; align-items: center;
@@ -142,6 +142,34 @@ button.sc-cta:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 }
 .sc-location-btn:hover { background: color-mix(in srgb, var(--ink) 20%, transparent); transform: translateY(-1px); }
 .sc-location-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* Escritorio: la columna de información se adapta a la altura de la ventana. Menos líneas de descripción y
+   menos aire cuando la ventana es baja; si aun así no cupiera, la columna se desplaza en vez de montarse
+   sobre las redes. Los objetivos de 44 px quedan para pantallas táctiles (con ratón bastan 28–36 px). */
+@media (min-width: 821px) {
+  .sc-info { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding: 3px 8px 3px 3px; margin: -3px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .sc-ig { min-height: 28px; }
+  .sc-location-btn { min-height: 36px; }
+  .sc-readmore { min-height: 32px; }
+}
+@media (min-width: 821px) and (max-height: 860px) {
+  .sc-info > .sc-desc { --lines: 3; margin-top: 14px; }
+  .sc-nav { margin-bottom: 14px; }
+  .sc-cta { margin-top: 20px; }
+  .sc-ig { margin-top: 10px; }
+}
+@media (min-width: 821px) and (max-height: 760px) {
+  .sc-info > .sc-desc { --lines: 2; margin-top: 10px; }
+  .sc-nav { margin-bottom: 8px; }
+  .sc-tech { margin-top: 6px; }
+  .sc-cta { margin-top: 14px; padding-block: 11px; }
+  .sc-location-btn { margin-top: 6px; }
+}
+@media (min-width: 821px) and (max-height: 660px) {
+  .sc-info > .sc-desc { --lines: 1; }
+}
 
 /* ── Modal de Mapa (OpenStreetMap) ── */
 .sc-map-modal {
