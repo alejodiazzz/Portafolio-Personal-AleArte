@@ -1,10 +1,11 @@
 import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Link } from 'react-router-dom'
 import { ShowcasePage } from '../features/portfolio/ShowcasePage'
-import { MapaPage } from '../features/portfolio/MapaPage'
 
 // El panel se carga aparte: los visitantes no descargan su código.
 const AdminApp = lazy(() => import('../features/admin/AdminApp'))
+// El mapa (Leaflet) también: la mayoría de visitas nunca lo abre.
+const MapaPage = lazy(() => import('../features/portfolio/MapaPage').then((m) => ({ default: m.MapaPage })))
 
 function NotFound() {
   return (
@@ -18,7 +19,14 @@ function NotFound() {
 export const router = createBrowserRouter([
   { path: '/', element: <ShowcasePage /> },
   { path: '/obra/:slug', element: <ShowcasePage /> },
-  { path: '/mapa', element: <MapaPage /> },
+  {
+    path: '/mapa',
+    element: (
+      <Suspense fallback={<p role="status" style={{ padding: 24, color: '#fff', background: '#121110', minHeight: '100dvh', margin: 0 }}>Cargando mapa…</p>}>
+        <MapaPage />
+      </Suspense>
+    ),
+  },
   {
     path: '/admin/*',
     element: (
