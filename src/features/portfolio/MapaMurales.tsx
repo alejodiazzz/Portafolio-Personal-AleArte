@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'r
 import * as L from 'leaflet'
 import type { Map as LeafletMap } from 'leaflet'
 import { MapContainer, TileLayer, Marker, Popup, useMap, CircleMarker } from 'react-leaflet'
+import { buildWhatsAppLink } from '../../config/contact'
 import MarkerClusterGroup from 'react-leaflet-markercluster'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
@@ -122,8 +123,11 @@ export function MapaMurales({
         <a className="sc-mapa-back" href="/">
           <span aria-hidden="true">←</span> Portafolio
         </a>
-        <h1>Mapa de murales</h1>
-        <p className="sc-mapa-head-count">{works.length} mural{works.length !== 1 ? 'es' : ''}</p>
+        <div>
+          <h1>Mapa de murales</h1>
+          <p className="sc-mapa-head-count">{works.length} mural{works.length !== 1 ? 'es' : ''}</p>
+        </div>
+        <a className="sc-mapa-quote" href={buildWhatsAppLink({ message: 'Hola, Alejandro. Quiero cotizar un mural para mi espacio.' })} target="_blank" rel="noopener noreferrer">Cotizar un mural</a>
       </header>
 
       <div className="sc-mapa">
@@ -157,7 +161,7 @@ export function MapaMurales({
                     icon={muralIcon(i, g.murals.length)}
                     title={label}
                     alt={`Mural: ${label}`}>
-                    <Popup maxWidth={300} minWidth={240} autoPanPaddingTopLeft={[24, 120]} autoPanPaddingBottomRight={[24, 90]}>
+                    <Popup maxWidth={300} minWidth={240} autoPanPaddingTopLeft={[18, 16]} autoPanPaddingBottomRight={[18, 90]}>
                       <div className="sc-mapa-popup-group">
                         {many && (
                           <p className="sc-mapa-popup-head">
@@ -173,7 +177,7 @@ export function MapaMurales({
                               <div className="sc-mapa-popup-body">
                                 <h3 className="sc-mapa-popup-title">{m.title}</h3>
                                 {!many && m.locationName && <p className="sc-mapa-popup-place">{m.locationName}</p>}
-                                <button type="button" className="sc-mapa-popup-btn" onClick={() => goObra(m.slug)}>
+                                <button type="button" className="sc-mapa-popup-btn" aria-label={`Ver obra: ${m.title}`} onClick={() => goObra(m.slug)}>
                                   Ver obra <span aria-hidden="true">→</span>
                                 </button>
                               </div>

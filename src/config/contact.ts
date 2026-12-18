@@ -10,8 +10,8 @@ const ARTWORK_MESSAGE: Record<AvailabilityStatus, (title: string) => string> = {
   commission: (t) => `Hola, vi la obra "${t}", que fue un encargo, y me gustaría saber cuánto costaría una similar`,
 }
 
-export function buildWhatsAppLink(opts?: { artworkTitle?: string; artworkUrl?: string; status?: AvailabilityStatus }): string {
-  let message = GENERIC_MESSAGE
+export function buildWhatsAppLink(opts?: { artworkTitle?: string; artworkUrl?: string; status?: AvailabilityStatus; message?: string }): string {
+  let message = opts?.message ?? GENERIC_MESSAGE
   if (opts?.artworkTitle) {
     message = ARTWORK_MESSAGE[opts.status ?? 'available'](opts.artworkTitle)
     if (opts.artworkUrl) message += `: ${opts.artworkUrl}`

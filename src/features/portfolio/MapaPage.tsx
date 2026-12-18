@@ -23,6 +23,7 @@ function Frame({ color, children }: { color: string | null; children: React.Reac
 
 export function MapaPage() {
   const navigate = useNavigate()
+  useEffect(() => { document.title = 'Mapa de murales · Ale Arte' }, [])
   const state = useAsync(() => Promise.all([portfolioApi.listShowcase(), portfolioApi.listCategories()]), [])
   if (state.status === 'loading') return <Frame color={null}><p className="sc-map-message">Cargando murales…</p></Frame>
   if (state.status === 'error') return <Frame color={null}><p className="sc-map-message sc-map-error" role="alert">{state.message}</p></Frame>

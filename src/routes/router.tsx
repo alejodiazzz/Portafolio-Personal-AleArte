@@ -6,6 +6,7 @@ import { ShowcasePage } from '../features/portfolio/ShowcasePage'
 const AdminApp = lazy(() => import('../features/admin/AdminApp'))
 // El mapa (Leaflet) también: la mayoría de visitas nunca lo abre.
 const MapaPage = lazy(() => import('../features/portfolio/MapaPage').then((m) => ({ default: m.MapaPage })))
+const CommissionsPage = lazy(() => import('../features/portfolio/CommissionsPage'))
 
 function NotFound() {
   return (
@@ -19,6 +20,14 @@ function NotFound() {
 export const router = createBrowserRouter([
   { path: '/', element: <ShowcasePage /> },
   { path: '/obra/:slug', element: <ShowcasePage /> },
+  {
+    path: '/encargos',
+    element: (
+      <Suspense fallback={<p role="status">Cargando encargos…</p>}>
+        <CommissionsPage />
+      </Suspense>
+    ),
+  },
   {
     path: '/mapa',
     element: (

@@ -7,7 +7,6 @@
   --sc-mapa-accent: #183961;
   --sc-mapa-ink: #fff;
   --sc-mapa-ink-soft: rgba(255, 255, 255, 0.75);
-  --sc-mapa-surface: rgba(18, 17, 16, 0.6);
   --sc-mapa-line: rgba(255, 255, 255, 0.15);
   --sc-mapa-popup-bg: #fff;
   --sc-mapa-font-display: 'Fraunces Variable', Georgia, serif;
@@ -27,24 +26,13 @@
   overflow: hidden;
 }
 
-/* ── Header móvil: compacto, centrado, sin categorías ── */
 .sc-mapa-head {
-  position: absolute;
-  top: max(10px, env(safe-area-inset-top));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1000;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 2px;
-  padding: 10px 16px;
-  border-radius: 12px;
-  background: var(--sc-mapa-surface);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--sc-mapa-line);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
-  width: min(300px, 92vw);
+  gap: 4px 12px;
+  padding: max(6px, env(safe-area-inset-top)) clamp(12px, 4vw, 48px) 6px;
+  text-align: center;
 }
 
 .sc-mapa-head h1 {
@@ -66,9 +54,10 @@
 }
 
 .sc-mapa-back {
-  align-self: flex-start;
+  justify-self: start;
   display: inline-flex;
   align-items: center;
+  gap: 5px;
   color: var(--sc-mapa-ink-soft);
   font-size: 13px;
   text-decoration: none;
@@ -77,12 +66,18 @@
   transition: color 0.2s var(--sc-mapa-ease);
 }
 .sc-mapa-back:hover { color: var(--sc-mapa-ink); }
+.sc-mapa-quote {
+  justify-self: end; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px;
+  border-radius: 999px; background: #fff8ec; color: #3f3026; font-size: 13px; font-weight: 700; text-decoration: none;
+}
+.sc-mapa-quote:hover { text-decoration: underline; }
+.sc-mapa-quote:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 
 /* ── Mapa ── */
 .sc-mapa {
   flex: 1;
+  min-height: 0;
   width: 100%;
-  height: 100%;
   position: relative;
 }
 
@@ -309,16 +304,9 @@
   .leaflet-top.leaflet-left { top: auto; bottom: 84px; left: auto; right: 0; }
 }
 
-/* ── Escritorio: cabecera flotante arriba a la derecha; el mapa ocupa toda la pantalla ── */
-@media (min-width: 821px) {
-  .sc-mapa-head {
-    top: 20px;
-    left: auto;
-    right: 20px;
-    transform: none;
-    align-items: flex-start;
-    width: 260px;
-  }
+@media (max-width: 480px) {
+  .sc-mapa-head { grid-template-columns: 1fr 1fr; }
+  .sc-mapa-head > div { grid-column: 1 / -1; grid-row: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

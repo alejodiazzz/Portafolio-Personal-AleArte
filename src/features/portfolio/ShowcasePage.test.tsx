@@ -58,7 +58,7 @@ test('muestra la primera obra con sus datos, contador, color y WhatsApp', async 
   expect(screen.getByTestId('showcase').style.getPropertyValue('--bg')).toBe('#183961')
   const cta = screen.getByRole('link', { name: /Lo quiero/ })
   expect(decodeURIComponent(cta.getAttribute('href')!)).toContain('"Obra 1": http://localhost:5173/obra/obra-1')
-  await waitFor(() => expect(document.title).toBe('Obra 1 · Ale Arte')) // se fija en un efecto
+  await waitFor(() => expect(document.title).toBe('Ale Arte · Retratos, pinturas y murales'))
 })
 
 test('siguiente / anterior (botones y teclado) cambian la obra y la URL', async () => {
@@ -150,6 +150,23 @@ test('el índice lista las obras y permite saltar a una', async () => {
   fireEvent.click(screen.getByRole('button', { name: /Obras/ }))
   fireEvent.keyDown(window, { key: 'Escape' })
   expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+test('el índice mantiene el foco en el diálogo y lo devuelve al botón de apertura', async () => {
+  renderAt('/')
+  await screen.findByRole('heading', { name: 'Obra 1' })
+  const opener = screen.getByRole('button', { name: 'Obras' })
+  fireEvent.click(opener)
+  const dialog = screen.getByRole('dialog', { name: 'Índice de obras' })
+  const close = within(dialog).getByRole('button', { name: 'Cerrar' })
+  const last = within(dialog).getByRole('button', { name: /Mural 3/ })
+  expect(close).toHaveFocus()
+  fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })
+  expect(last).toHaveFocus()
+  fireEvent.keyDown(last, { key: 'Tab' })
+  expect(close).toHaveFocus()
+  fireEvent.keyDown(close, { key: 'Escape' })
+  expect(opener).toHaveFocus()
 })
 
 test('sin obras publicadas', async () => {

@@ -6,6 +6,10 @@ export type ImageWidth = (typeof IMAGE_WIDTHS)[number]
 /** Opciones de entrega: `cutout` = obra recortada (fondo transparente) con marco que sigue su forma. */
 export type ImageOptions = { cutout?: boolean }
 
+export function isPanoramic(image: { width: number | null; height: number | null } | null) {
+  return Boolean(image?.width && image.height && image.width / image.height >= 1.8)
+}
+
 /** Color del marco (= --mat en showcase.css). */
 const MAT_HEX = 'f6f2ea'
 /** Margen transparente y grosor del contorno, en fracción del ancho entregado. El margen evita que se corte. */

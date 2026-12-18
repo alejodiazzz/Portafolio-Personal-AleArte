@@ -70,6 +70,7 @@ test('murales en la misma ubicación comparten pin y todos aparecen en el popup'
   expect(popup).toHaveTextContent('2 murales en este lugar')
   expect(popup).toHaveTextContent('Mural Uno')
   expect(popup).toHaveTextContent('Mural Dos')
-  fireEvent.click(within(popup).getAllByRole('button', { name: /Ver obra/ })[1])
+  expect(within(popup).getByRole('button', { name: 'Ver obra: Mural Uno' })).toBeVisible()
+  fireEvent.click(within(popup).getByRole('button', { name: 'Ver obra: Mural Dos' }))
   expect(onObraClick).toHaveBeenCalledWith('mural-2')
 })

@@ -2,11 +2,11 @@ import '@fontsource-variable/fraunces/opsz.css'
 import '@fontsource-variable/fraunces/opsz-italic.css'
 import '@fontsource-variable/manrope/index.css'
 import './showcase.css'
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { buildWhatsAppLink, instagramUrl } from '../../config/contact'
 import { env } from '../../config/env'
-import { cutoutSize, imageSrcSet, imageUrl } from '../../lib/cloudinary'
+import { cutoutSize, imageSrcSet, imageUrl, isPanoramic } from '../../lib/cloudinary'
 import { backgroundOf, isLightColor, readableBackground, safeColor } from '../../lib/color'
 import { priceLabel } from '../../lib/price'
 import { useAsync } from '../../lib/useAsync'
@@ -41,6 +41,7 @@ const num = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 })
 const pad = (n: number) => String(n).padStart(2, '0')
 const LEAVE_MS = 700
 const PIECE_SIZES = '(max-width: 820px) 92vw, 40vw'
+const PANORAMA_SIZES = '(min-width: 1050px) 55vw, ' + PIECE_SIZES
 
 function sizeLabel(a: ShowcaseArtwork): string | null {
   if (a.height == null || a.width == null) return null
@@ -79,6 +80,8 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
   const [search] = useSearchParams()
   const navigate = useNavigate()
   const [indexOpen, setIndexOpen] = useState(false)
+  const indexTrigger = useRef<HTMLButtonElement>(null)
+  const closeIndex = useCallback(() => setIndexOpen(false), [])
   const [bidOpen, setBidOpen] = useState(false)
   const [zoomOpen, setZoomOpen] = useState(false)
   const [infoOpen, setInfoOpen] = useState(false)
@@ -135,14 +138,6 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
     else if (dy < -60 && Math.abs(dy) > Math.abs(dx) * 1.5 && (window.matchMedia?.(MOBILE_QUERY).matches ?? true)) setInfoOpen(true)
   }
 
-  // En móvil la barra de categorías se desplaza: mantener visible la activa.
-  const pillsRef = useRef<HTMLElement>(null)
-  useEffect(() => {
-    const nav = pillsRef.current
-    const active = nav?.querySelector<HTMLElement>('[aria-pressed="true"]')
-    if (nav && active) nav.scrollLeft = active.offsetLeft - 16
-  }, [activeCat?.id])
-
   // Teclado (desactivado con un diálogo abierto: las flechas también mueven el cursor en los campos).
   useEffect(() => {
     if (anyDialog || !current) return
@@ -169,8 +164,8 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
   })
 
   useEffect(() => {
-    if (current) document.title = `${current.title} · Ale Arte`
-  }, [current])
+    document.title = slug && current ? `${current.title} · Ale Arte` : 'Ale Arte · Retratos, pinturas y murales'
+  }, [current, slug])
 
   // Precarga las obras vecinas (ambos sentidos) con el mismo srcset/sizes que <Piece>,
   // para que el navegador descargue exactamente la variante que va a mostrar.
@@ -180,7 +175,7 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
     for (const w of [next, prevWork]) {
       if (!w?.cover) continue
       const img = new Image()
-      img.sizes = PIECE_SIZES
+      img.sizes = isPanoramic(w.cover) ? PANORAMA_SIZES : PIECE_SIZES
       const opts = { cutout: w.cover.is_cutout }
       img.srcset = imageSrcSet(w.cover.storage_path, w.cover.width, opts)
       img.src = imageUrl(w.cover.storage_path, 1600, opts)
@@ -208,11 +203,11 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
 
   return (
     <Frame color={backgroundOf(current.cover)}>
-      <div className="sc-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <div className={`sc-stage${isPanoramic(current.cover) ? ' sc-stage-panoramic' : ''}`} inert={indexOpen} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <a className="sc-skip" href="#contenido">Saltar al contenido</a>
         <header className="sc-header">
           <Link to="/" className="sc-brand" aria-label="Alejandro Díaz · Ale Arte"><span className="sc-signature" aria-hidden="true" /></Link>
-          <nav ref={pillsRef} className="sc-pills" aria-label="Categorías">
+          <nav className="sc-pills" aria-label="Categorías">
             <button type="button" aria-pressed={!activeCat} onClick={() => go(works[0], null)}>Todas</button>
             {usedCategories.map((c) => (
               <button key={c.id} type="button" aria-pressed={activeCat?.id === c.id}
@@ -221,7 +216,8 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
               </button>
             ))}
           </nav>
-          <button type="button" className="sc-ghost" aria-haspopup="dialog" onClick={() => setIndexOpen(true)}>
+          <Link className="sc-ghost sc-commissions-link" to="/encargos">Encargos</Link>
+          <button ref={indexTrigger} type="button" className="sc-ghost" aria-haspopup="dialog" onClick={() => setIndexOpen(true)}>
             <IconGrid /> Obras
           </button>
           <button type="button" className="sc-ghost" aria-label="Ver mapa de murales" onClick={() => navigate('/mapa')}>
@@ -251,7 +247,9 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
               <AuctionCta auction={auction} onBid={() => setBidOpen(true)} whatsapp={buildWhatsAppLink({ artworkTitle: current.title, artworkUrl: url })} />
             ) : (
               <a className="sc-cta" href={buildWhatsAppLink({ artworkTitle: current.title, artworkUrl: url, status: current.availability_status })} target="_blank" rel="noopener noreferrer">
-                {CTA[current.availability_status]} <span aria-hidden="true">→</span>
+                {current.availability_status === 'commission' ? (
+                  <><span className="sc-quote-label">{CTA.commission}</span><span className="sc-quote-short">Cotizar</span></>
+                ) : CTA[current.availability_status]} <span aria-hidden="true">→</span>
               </a>
             )}
             {/* Solo visible en móvil: abre la ficha completa. */}
@@ -302,6 +300,7 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
             <a href={instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram"><BrandIcon name="instagram" /></a>
             {env.tiktokUrl && <a href={env.tiktokUrl} target="_blank" rel="noopener noreferrer" aria-label="TikTok"><BrandIcon name="tiktok" /></a>}
             <a href={buildWhatsAppLink()} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><BrandIcon name="whatsapp" /></a>
+            <ShareArtwork key={current.id} url={url} title={current.title} />
           </div>
           <p className="sc-motto">Arte hecho a mano,<br />pensado para quedarse.</p>
           {next && (
@@ -370,7 +369,8 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
           works={works}
           categories={usedCategories}
           initialCategory={activeCat}
-          onClose={() => setIndexOpen(false)}
+          triggerRef={indexTrigger}
+          onClose={closeIndex}
           onPick={(w, cat) => {
             setIndexOpen(false)
             setDir(1)
@@ -393,6 +393,41 @@ function Showcase({ works, categories }: { works: ShowcaseArtwork[]; categories:
 }
 
 /** Línea breve bajo el título (vista móvil): técnica y precio, o el estado de la subasta. */
+function ShareArtwork({ url, title }: { url: string; title: string }) {
+  const [result, setResult] = useState<'copied' | 'manual' | null>(null)
+
+  async function share() {
+    setResult(null)
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, url })
+        return
+      }
+      await navigator.clipboard.writeText(url)
+      setResult('copied')
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) setResult('manual')
+    }
+  }
+
+  return (
+    <div className="sc-share">
+      <button className="sc-share-button" type="button" onClick={share} aria-label="Compartir obra" title="Compartir obra">
+        <svg {...svgProps} width={22} height={22}>
+          <path d="M12 15V3m-4 4 4-4 4 4M7 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2" />
+        </svg>
+      </button>
+      <p role="status" className={result === 'copied' ? 'sc-share-result' : 'sc-sr'}>
+        {result === 'copied' && 'Enlace copiado'}
+        {result === 'manual' && 'Selecciona el enlace para copiarlo.'}
+      </p>
+      {result === 'manual' && (
+        <input className="sc-share-result" aria-label="Enlace de la obra" value={url} readOnly onFocus={(event) => event.currentTarget.select()} />
+      )}
+    </div>
+  )
+}
+
 function SubLine({ work, auction }: { work: ShowcaseArtwork; auction: Auction | null }) {
   if (auction) return <AuctionLine auction={auction} />
   const price = work.availability_status === 'available' && work.price != null ? priceLabel(work) : STATUS[work.availability_status]
@@ -517,7 +552,7 @@ function Piece({ work, className, priority = false, onZoom }: { work: ShowcaseAr
             className={img.is_cutout ? 'is-cutout' : undefined}
             src={imageUrl(img.storage_path, 1600, cutout)}
             srcSet={imageSrcSet(img.storage_path, img.width, cutout)}
-            sizes={PIECE_SIZES}
+            sizes={isPanoramic(img) ? PANORAMA_SIZES : PIECE_SIZES}
             alt={img.image_alt ?? `${work.title}${work.technique ? `, ${work.technique}` : ''}`}
             width={size?.width ?? undefined}
             height={size?.height ?? undefined}
